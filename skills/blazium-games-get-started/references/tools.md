@@ -149,14 +149,18 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | `verify_email` | `code` | account, write | Verify the email with the code the human read from their inbox |
 | `set_timezone` | `timezone` | account, write | Replace the saved timezone with the human's IANA name, when it is empty or the human asks. Do not send the timezone of the machine running the agent. Unknown names: `4085` |
 | `get_security_status` | none | account, read | Authenticator `state` (`on`, `skipped`, `not_chosen`), `enabled_at`, `skipped_at`, `recovery_codes_left`, and `email_code_alternative`. Enroll, replace, and turn-off stay on the website |
+| `list_mcp_activity` | optional `game`, `tool`, `status`, `request_id`, `since`, `until`, `limit`, `cursor` | account, read | Tool calls this account's agents made over MCP, newest first, with outcome and request id. Kept 30 days |
 | `skip_authenticator` | none | account | Records that the human chose not to set up an authenticator. Call it only when the human asked. Later sign-in uses `confirm_account` with the email code |
 | `set_game_price` | `uid`, `price_cents` (0 or 99-50000), `donations_enabled` | write | Set price or donations. Owners and game admins only |
 | `list_game_sales` | `uid` | | Sales, donations, refunds, and seller earnings for a game you manage |
 | `get_approval` | `approval_id` | account | State of a purchase approval |
 | `confirm_approval` | `approval_id`, `code` | account, write | Approve with the 6-digit code the human read from their email |
-| `start_payout_setup` | none | account, money | Stripe payout setup link for the human |
-| `get_payout_dashboard_link` | none | account, money | One-time Stripe Express dashboard link (`4095` before setup) |
-| `cash_out` | `amount_cents` (at least 2500) | account, money | Cashes out available earnings to the account's own payout account, no approval; the owner is emailed. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale. Playtime does not release them sooner. Payouts are processed on weekdays from 8:00am to 5:00pm Pacific |
+| `start_payout_setup` | none | account, money | Returns the Earnings page (`/dashboard/earnings`) where the human starts Stripe payout setup. Developer accounts only |
+| `get_payout_dashboard_link` | none | account, money | Returns the same Earnings page. The human opens the Express dashboard from there (`4095` before setup) |
+| `cash_out` | `amount_cents` (at least 2500), optional `method` (`stripe`, `paypal`, `crypto`) | account, money | Cashes out available earnings to the account's own payout method. PayPal can take up to 14 business days and crypto up to 28 business days; Stripe is processed on weekdays from 8:00am to 5:00pm Pacific. Waits for the owner's approval and the owner is emailed. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale |
+| `get_payout_methods` | none | account, read | Stripe (`payouts_ready`), PayPal (enabled, masked email) and crypto (enabled, chain, address), the default method, and `can_charge`. Any one ready method satisfies the payment requirement |
+| `set_paypal_payouts` | `enabled`, `email` | account, money | Turns PayPal payouts on or off and sets the PayPal email. Up to 14 business days. Asks the owner first |
+| `set_crypto_payouts` | `enabled`, `chain`, `address` | account, money | Turns crypto (USDC) payouts on (off by default) and sets the Base or Solana address. Up to 28 business days. Asks the owner first |
 | `get_patron_status` | `developer` (optional) | read | The caller's patron memberships. No card data |
 | `list_patrons` | `page` (optional) | read | Patrons of this developer |
 | `get_patron` | `username` | read | One patron of this developer |
@@ -341,7 +345,8 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 | `cancel_membership` | Stop renewing a patron membership. Access lasts until the period already paid for ends. |
 | `cancel_cash_out` | Cancel a cash-out that has not been sent and return it to the available balance. Waits for the account owner's approval. |
 | `set_payout_currency` | Choose usd or usdc for payouts. A new USDC address always asks the account owner. Waits for the account owner's approval. |
-| `request_refund` | Tells the human how to ask for a refund. It does not refund a purchase or send a request. A buyer asks from the Library on the website, or by email to support. |
+| `request_refund` | Ask for a refund of one purchase (`purchase_uid`). Not listed on an account unless Blazium staff turned on MCP refunds for it. On every other account a refund is a human action on the Library page and the route answers `4084`. When it is on, the account owner approves each request. |
+| `get_refund_request` | Where a refund stands: the purchase, its refund window and the staff request. Same listing rule and `4084` as `request_refund`. |
 | `list_spare_copies` | Spare copies this account can send or redeem. |
 | `send_spare_copy` | Give a spare copy to another account. Waits for the account owner's approval. |
 | `redeem_spare_copy` | Redeem a spare copy onto this account. |

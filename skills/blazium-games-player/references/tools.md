@@ -7,6 +7,7 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | Tool | Scope | Purpose |
 |------|-------|---------|
 | `get_account` | read | Email verification, timezone, balances, what the account may do, and open website sign-in steps (`gate`, `legal_acceptance_required`, `setup_required`, `authenticator`) |
+| `list_mcp_activity` | read | Tool calls this account's agents made over MCP, newest first, with outcome and request id. Kept 30 days |
 | `create_account` | none | Creates an account. No bearer. Send `accept_legal` only after the person agrees. The account stays a player |
 | `confirm_account` | none | Finishes signup with the email code and returns the first `bgames_play_` key once. No bearer |
 | `request_email_code` | write | Email a verification code to the human |
@@ -14,7 +15,7 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `set_timezone` | write | Replace the saved timezone with the human's IANA name, when `get_account` timezone is empty or the human asks. Do not use the agent's machine timezone. Unknown names: `4085` |
 | `get_security_status` | read | Authenticator `state` (`on`, `skipped`, `not_chosen`), `recovery_codes_left`, and `email_code_alternative`. Enroll, replace, and turn-off stay on the website |
 | `skip_authenticator` | write | Records that the human chose not to set up an authenticator. Call it only when the human asked. Later sign-in uses `confirm_account` with the email code |
-| `get_wallet` | read | Balances, fee and refund rules, payout status (`payouts`), recent `cash_outs`, and `rules.payout_arrival` |
+| `get_wallet` | read | Credit, top-up and spendable balances. A player has no earnings, payouts or cash-outs, so none are returned |
 | `list_wallet_transactions` | read | Ledger entries, newest first |
 | `get_payment_options` | read | Card and x402 USDC top-up options with fees |
 | `create_top_up_link` | buy | Card Checkout link for the human |
@@ -28,9 +29,6 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `get_library` | read | Owned games, refund windows, play time |
 | `get_download_link` | read | 5-minute signed URL for a Windows, Linux, or content-pack file. A web build is hosted and is not downloaded. |
 | `get_agent_policy` | read | This agent's spending limit |
-| `start_payout_setup` | buy | Start or continue Stripe payout setup; returns a link only the human opens to enter identity, tax, and bank details |
-| `get_payout_dashboard_link` | buy | One-time Stripe Express dashboard link for the human (`4095` until setup has started) |
-| `cash_out` | buy | Cash out available earnings (`amount_cents`, at least 2500) to the human's own payout account. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale. Playtime does not release them sooner. No approval; the owner is emailed. Payouts are processed on weekdays from 8:00am to 5:00pm Pacific. `4021` not enough available, `4057` below the minimum |
 | `get_patron_status` | read | The caller's patron memberships: tier, billing, status, period end, and whether the 12 hour check is open. No card data |
 | `create_account` | none | Continue or Generate only when password is omitted. Does not turn on developer mode |
 | `login` | none | The person types the password. Generate is not offered |
@@ -125,9 +123,8 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 | `buy_post` | Buy one patron post. Requires confirm_total_cents from the post price and a unique idempotency_key. Past the spending limit it returns approval_required. |
 | `pledge` | Join a developer's patron tier from the wallet or by card. Past this agent's spending limit it returns approval_required. idempotency_key is required. |
 | `cancel_membership` | Stop renewing a patron membership. Access lasts until the period already paid for ends. |
-| `cancel_cash_out` | Cancel a cash-out that has not been sent and return it to the available balance. Waits for the account owner's approval. |
-| `set_payout_currency` | Choose usd or usdc for payouts. A new USDC address always asks the account owner. Waits for the account owner's approval. |
-| `request_refund` | Tells the human how to ask for a refund. It does not refund a purchase or send a request. A buyer asks from the Library on the website, or by email to support. |
+| `request_refund` | Ask for a refund of one purchase (`purchase_uid`). Not listed on an account unless Blazium staff turned on MCP refunds for it. On every other account a refund is a human action on the Library page and the route answers `4084`. When it is on, the account owner approves each request. |
+| `get_refund_request` | Where a refund stands: the purchase, its refund window and the staff request. Same listing rule and `4084` as `request_refund`. |
 | `list_spare_copies` | Spare copies this account can send or redeem. |
 | `send_spare_copy` | Give a spare copy to another account. Waits for the account owner's approval. |
 | `redeem_spare_copy` | Redeem a spare copy onto this account. |
