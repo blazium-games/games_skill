@@ -8,7 +8,11 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 |------|-------|---------|
 | `get_account` | read | Email verification, timezone, balances, what the account may do, and open website sign-in steps (`gate`, `legal_acceptance_required`, `setup_required`, `authenticator`) |
 | `list_mcp_activity` | read | Tool calls this account's agents made over MCP, newest first, with outcome and request id. Kept 30 days |
-| `create_account` | none | Creates an account. No bearer. Send `accept_legal` only after the person agrees. The account stays a player |
+| `create_account` | none | Creates an account. No bearer. Send `accept_legal` only when the person agrees or asked you to handle their account, with `on_behalf_of_user` and `agent_assumes_responsibility`, both true; without both flags it does not count. The account stays a player |
+| `list_agreements` | read | The agreements this account can accept (`terms-of-service`, `privacy-policy`), each with `version`, `sha256`, a summary, a link and `owed`, plus `next_gate`, `agent_can_clear` and `human_only` |
+| `accept_agreement` | write | Accepts agreements for the account holder. Name each `slug`, `version` and `sha256` from `list_agreements`; a changed text is refused with the current one. Send `on_behalf_of_user` and `agent_assumes_responsibility`, both true. Needs the person's delegation (MCP settings, the OAuth consent box, or an account the agent created), else it returns `approval_required` and emails them a link and code |
+| `finish_account_setup` | write | Finishes account setup with the username the person chose. A missing password is asked from the person on a form. Same flags and delegation as `accept_agreement` |
+| `continue_account_setup` | write | Clears every step the person delegated, in order, and stops at the first one that needs them, with a link. Set `skip_authenticator` only when they asked. Safe to call again |
 | `confirm_account` | none | Finishes signup with the email code and returns the first `bgames_play_` key once. No bearer |
 | `request_email_code` | write | Email a verification code to the human |
 | `verify_email` | write | Verify the email with the human's code |
@@ -93,7 +97,7 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 
 | Tool | What it does |
 |------|--------------|
-| `open_account_finish` | Returns the website page where the human finishes account setup, accepts changed terms, and sets up, replaces, or turns off an authenticator. An agent never does these steps for the human. When the human asks to skip the authenticator, call `skip_authenticator`. |
+| `open_account_finish` | Returns the website page where the human finishes account setup, accepts changed terms, and sets up, replaces, or turns off an authenticator. An agent never sets up, replaces or turns off an authenticator. Terms, setup and the authenticator skip go through `accept_agreement`, `finish_account_setup`, `continue_account_setup` and `skip_authenticator` only when the person delegated them. |
 | `open_password_settings` | Returns the website page where the human changes the password. Never ask the human for the new password in the chat. |
 | `start_email_change` | Email a confirmation code for a new address. The human enters that code on the website. This tool does not confirm the change. |
 | `sign_out` | Sign this token's website session out. |
