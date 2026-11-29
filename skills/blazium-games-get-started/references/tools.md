@@ -142,9 +142,13 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
 | `get_account` | none | account | Email verification, timezone, balances, what the account may do (publish, upload, download, buy), and open website sign-in steps (`gate`, `legal_acceptance_required`, `legal_changes`, `setup_required`, `authenticator`) |
-| `create_account` | `email`, `password`, optional `username`, `accept_legal`, `accept_developer_terms` | none | Creates an account. No bearer. On this server, `accept_legal` and `accept_developer_terms` (only after the human agrees) turn developer mode on |
+| `create_account` | `email`, `password`, optional `username`, `accept_legal`, `accept_developer_terms`, `on_behalf_of_user`, `agent_assumes_responsibility` | none | Creates an account. No bearer. On this server, `accept_developer_terms` turns developer mode on. `accept_legal` and `accept_developer_terms` count only with both responsibility flags set to true; send them when the human asked you to handle their account, otherwise ask the human first |
 | `confirm_account` | `email`, `code` | none | Finishes signup with the email code and returns the first `bgames_mcp_` key once. No bearer |
-| `enable_developer_mode` | `accept_terms` | account, write | Turns developer mode on after the human agrees. Turning it off stays on the website |
+| `list_agreements` | none | account | The agreements the account can accept (`terms-of-service`, `privacy-policy`, `developer-terms`), each with `version`, `sha256`, a summary, a link and `owed`. Also returns `next_gate`, `agent_can_clear`, `needs_approval`, `denied` and `human_only`. Read-only |
+| `accept_agreement` | `agreements` (each `slug`, `version`, `sha256`; empty accepts everything owed), `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Accepts agreements for the account holder. Naming the version and `sha256` means you only accept text you were shown; a changed text is refused with the current one. Needs both flags true and the human's delegation (see "Agents acting for the person" in auth.md) |
+| `finish_account_setup` | `username`, `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Finishes account setup. Use the username the human chose. A missing password is asked from the person on a form. Needs both flags and the human's delegation |
+| `continue_account_setup` | `on_behalf_of_user`, `agent_assumes_responsibility`, optional `skip_authenticator`, `enable_developer_mode`, `idempotency_key` | account, write | Clears every step the human delegated, in order, and stops at the first one that needs the human, with a link. Set `skip_authenticator` or `enable_developer_mode` only when the human asked. Safe to call again |
+| `enable_developer_mode` | `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Turns developer mode on after the Developer Terms are accepted. Developer server only. Turning it off stays on the website |
 | `request_email_code` | none | account, write | Email a verification code to the human |
 | `verify_email` | `code` | account, write | Verify the email with the code the human read from their inbox |
 | `set_timezone` | `timezone` | account, write | Replace the saved timezone with the human's IANA name, when it is empty or the human asks. Do not send the timezone of the machine running the agent. Unknown names: `4085` |
@@ -312,7 +316,7 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 
 | Tool | What it does |
 |------|--------------|
-| `open_account_finish` | Returns the website page where the human finishes account setup, accepts changed terms, and sets up, replaces, or turns off an authenticator. An agent never does these steps for the human. When the human asks to skip the authenticator, call `skip_authenticator`. |
+| `open_account_finish` | Returns the website page where the human finishes account setup, accepts changed terms, and sets up, replaces, or turns off an authenticator. An agent never sets up, replaces or turns off an authenticator. Terms, setup and the authenticator skip go through `accept_agreement`, `finish_account_setup`, `continue_account_setup` and `skip_authenticator` only when the human delegated them. |
 | `open_password_settings` | Returns the website page where the human changes the password. Never ask the human for the new password in the chat. |
 | `start_email_change` | Email a confirmation code for a new address. The human enters that code on the website. This tool does not confirm the change. |
 | `sign_out` | Sign this token's website session out. |
