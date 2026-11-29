@@ -91,9 +91,9 @@ How to validate and test, in this order:
 3. `dev` serves the pack locally, which is how you try a route before anything is published.
 4. Publish to `beta` with `--activate`, call it, read `get_sapi_logs`, then promote the same checksum to `stable`.
 
-`validate`, `test` and `dev` run the `games_sapi` binary. chauffeur finds it from `--binary`, `SAPI_BINARY`, `PATH`, or its cache, and downloads it on Linux x86_64. Add `*.test.luau` files for every recipe you copy.
+`validate` and `test` run a `games_sapi` binary that chauffeur finds from `--binary`, `SAPI_BINARY` or `PATH`; it downloads nothing, so without the binary `validate` only checks plan limits and does not compile the Luau. Add `*.test.luau` files for every recipe you copy.
 
-`chauffeur sapi dev --dir sapi` serves the pack locally at `http://127.0.0.1:8787/v1/dev/<logic>` with token `dev-user-1` and server key `dev-service`. The emulator is a Linux binary; on Windows run chauffeur in WSL. MCP never uploads a pack.
+`chauffeur sapi dev --dir sapi --channel beta` publishes the pack to the live game and activates it on that release channel, so players on it get it. Use a channel meant for testing. There is no local emulator. MCP never uploads a pack.
 
 Promote by activating the same checksum on `stable`: `activate_sapi_pack` with the checksum from `list_sapi_packs`, or `chauffeur sapi activate <checksum> --channel stable`. Over MCP this waits for the owner's approval. Roll back by activating an older checksum. An empty checksum (`none` in chauffeur) stops a channel.
 
