@@ -39,9 +39,12 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_web_player` | `uid` | | Browser player settings, including the Discord application id, public key, and share links |
 | `set_web_player` | `uid` | `enabled`, `full_build_id`, `demo_build_id`, `width`, `height`, `fullscreen`, `mobile`, `click_to_play`, `hide_branding`, `start_fullscreen`, `embed_enabled`, `embed_domains`, `discord_enabled`, `application_id`, `public_key`, `share_build_id`, `share_enabled` | Choose the full build, an optional demo, the player size, branding, fullscreen launch, embed settings, and Discord activity hosting. `share_build_id` and `share_enabled` together turn one web build's unlisted link on or off. Hosting stays off unless `discord_enabled` is set, and it still requires the player to be on plus both values. Needs mcp:build.write |
 | `set_host_fetch` | `uid`, `build_id`, `enabled` | `rotate` | Turns on, turns off, or rotates the file URL a host uses to download one web build. TikTok, Douyin, WeChat, YouTube, Reddit, Newgrounds, CrazyGames, Poki, Meta, and GameDistribution can have one. Discord, Telegram, Steam, GOG, Epic, and itch do not. The player server does not return this URL |
-| `list_game_crashes` | `uid` | | Recent crash reports |
+| `list_game_crashes` | `uid`, optional `group`, `build_id`, `since`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
 | `get_crash` | `uid`, `crash_id` | | One crash with metadata, analysis, and stack availability |
+| `get_crash_stack` | `uid`, `crash_id`, optional `offset` | | One page (16 KiB at most) of a crash's stackwalk as text; follow `next_offset` |
 | `request_crash_download` | `uid`, `crash_id`, `kind` (`dump`, `log`, or `stack`; default `dump`) | | Private download URL valid for 1 hour |
+| `request_symbol_download` | `uid`, `build_id`, `symbol_uid` | | Private download URL for one Breakpad symbol file (from `list_build_symbols`), valid for 1 hour. `chauffeur builds symbols pull` fetches them all |
+| `request_build_file_download` | `uid`, `build_id`, `file_uid` | | Short-lived private download URL for one scanned file of a build (from `list_game_builds`); web builds are not downloaded. `chauffeur builds files pull` fetches them all |
 | `get_deploy_info` | `uid` | | Upload, crash, and events URLs, recent builds, and env var names. get_deploy_info lists the short code only. It does not include the access token or the secret |
 | `list_game_builds` | `uid` | | Up to 50 builds. Each `build_id` is the `X-Build-Id` for crash reporters |
 | `delete_build` | `uid`, `build_id` | write | Deletes one build after the owner approves. A public game must keep a clean build |
