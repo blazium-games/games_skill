@@ -98,6 +98,7 @@ Top-ups add a processing fee (shown by `get_payment_options`). Credit from a top
 ## Rules to tell the human when relevant
 
 - A refund is a human action: the buyer chooses Request a refund in the Library on the website, within 7 days and before 2 hours of play, and is credited to the account balance, never to a card. An agent cannot ask for a refund or check one (`4084`) unless Blazium staff turned on MCP refunds for that account, and then the owner approves each request. Donations are not refundable.
+- After a purchase pays, the player server sends `purchase.completed` when events are on, so an agent waiting on a card checkout can watch that instead of calling `get_library` again. A developer following their own game's sales watches `sale.completed` and `refund.created` on the developer server (`mcp:money`); those carry ids and amounts, never payment details.
 - Payouts and earnings belong to a developer account and are on the developer server only. The player server has no payout or cash-out tools; a player sees a balance (credit, top-ups, spendable).
 
 ## Docs

@@ -101,6 +101,7 @@ Other chauffeur commands:
 | List builds, files, and symbol counts | `chauffeur builds list` |
 | Which game the key belongs to | `chauffeur info` |
 | Player bug reports | `chauffeur bugs`, `chauffeur bugs screenshot <uid>`, `chauffeur bugs log <uid>`, `chauffeur bugs pull <uid>` |
+| Wait for a build's virus scan or new bug reports | `chauffeur events tail --event build.scanned` or `--event bug.created` (prints each event as it arrives; `--json` for one JSON line each), `chauffeur events list --since 2h` |
 | Achievements, stats, funnels, presence writers | `chauffeur progress show`, `chauffeur progress apply --file progress.yml` |
 | Item definitions and mint keys | `chauffeur items list\|create\|edit\|icon\|schema\|give\|set`, `chauffeur mint-key list\|create\|rename\|revoke` (the mint secret prints once) |
 | Scripted API and lobby packs | `chauffeur sapi init\|add\|validate\|test\|dev\|publish\|pull\|features\|feature`, `chauffeur lobby publish\|set\|data` (see `blazium-games-sapi` and `blazium-games-lobby-pack`) |
@@ -150,6 +151,8 @@ Use this only when chauffeur can't run.
 | `4290` / `4291` | Too many uploads or open sessions for this game; wait and retry |
 
 Uploaded build files are private. Players download them through short-lived links after verifying their email, and paid games also need a license.
+
+A build is offered to players only after its virus scan passes. Wait for it instead of polling `scan_status`: an agent with an MCP key subscribes to `build.scanned` for the game (`events/poll`, `events/stream`, or the `watch_game_events` prompt), and a terminal or CI job runs `chauffeur events tail --event build.scanned`. Each event names the `build_id`, `file_uid` and `verdict` (`clean`, `infected` or `error`); then check `scan_status` for that file. While MCP events are off, both answer that events are not turned on yet; fall back to `scan_status`.
 
 ## 4. GitHub Actions
 

@@ -33,7 +33,8 @@ Blazium Games has two kinds of credentials:
 Rotation is immediate and destructive:
 
 - `request_mcp_key` invalidates **every** previous MCP API key on the account. Any client using an old key stops working. OAuth connections are not affected.
-- `request_deploy_key` replaces the previous key and returns both values once, after the project owner approves. The access token can be copied later from the Deploy keys tab. The secret cannot. Creating a new deploy key replaces the previous one. Uploads that used the old key stop working.
+- `request_deploy_key` replaces the previous key and returns both values once, after the project owner approves. The access token can be copied later from the Deploy keys tab. The secret cannot. Creating a new deploy key replaces the previous one. Uploads that used the old key stop working, and so does `chauffeur events tail` running with it.
+- Event webhooks (`events/subscribe`) made with an old MCP key end at their next delivery; the receiver gets a `terminated` notice. Subscribe again with the new key.
 
 Ask the user to confirm and to name where the new access token and secret will be stored.
 
@@ -67,6 +68,8 @@ Redeemable game keys are not credentials; they give players a copy of the game. 
 2. `grant_keys` with `pool`, `n` (1 to 5000), and an `idempotency_key`. The codes come back once, as a `csv_url` that downloads one time within an hour. More than 100 at once returns `approval_required` like a rotation.
 3. `create_gift_link` makes a single-use redeem link for one person, shown once.
 4. `list_key_pools` shows size, redeemed, unredeemed, and gift link counts. Codes can't be shown again.
+
+Redeeming a key is not a sale, so it sends no `sale.completed` event. Paid purchases do; watch `sale.completed` and `refund.created` on the events feed (`mcp:money`) to follow them (see `blazium-games-purchases`).
 
 ## Read-only tokens
 

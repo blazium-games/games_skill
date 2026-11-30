@@ -4,7 +4,7 @@
     "name": "Blazium Games"
   },
   "metadata": {
-    "description": "Agent skills for the Blazium Games platform. Not the Blazium engine."
+    "description": "Agent skills for the Blazium Games platform, also served over its MCP servers. Not the Blazium engine."
   },
   "plugins": [
     {

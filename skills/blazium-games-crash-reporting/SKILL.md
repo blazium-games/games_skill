@@ -117,6 +117,8 @@ Check with `list_build_symbols`. Details: https://docs.blazium.games/docs/cli/sy
 3. Run the game once and check that the events arrive with `get_game_analytics`. `get_build_health` rates a build once enough devices have launched it.
 4. Hand off to `blazium-games-debug-crash` to read the crash.
 
+To hear about new crashes and bug reports without polling the lists, subscribe to `crash.created` (optionally for one `build_id`) and `bug.created` for the game with `events/poll`, `events/stream`, a webhook (`events/subscribe`), or the `watch_game_events` prompt. Crashes need `mcp:crash.read` and bug tickets `mcp:bugs.read`. Events carry ids only; read each with `get_crash` or `get_bug_ticket`. A terminal can run `chauffeur events tail --event bug.created`.
+
 If nothing arrives, check that `X-Build-Id` belongs to this game (`get_game_build`) and that the endpoint is the `crash_ingest` URL from `get_deploy_info`.
 
 ## Docs

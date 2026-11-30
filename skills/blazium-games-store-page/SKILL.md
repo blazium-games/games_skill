@@ -88,6 +88,8 @@ Details: https://docs.blazium.games/docs/payments/selling
 
 Call `get_game` and give the user the page URL (`page_url` from `get_deploy_info`, or `https://<owner>.blazium.games/<vanity_name>`).
 
+After launch, read reviews with `list_reviews` and answer with `reply_to_review`; hosts that support MCP Apps show them in the reviews view, with a reply box on each card. To hear about each new review, subscribe to `review.created` for the game (`events/poll`, `events/stream`, a webhook, or the `watch_game_events` prompt). The event carries the `review_uid`, whether the player enjoyed it, and play time, never the review text.
+
 Videos and changelogs are managed on the website or through builds (`blazium-games-deploy`). Image sizes: https://docs.blazium.games/docs/graphical_assets_guidelines
 
 ## Docs
