@@ -193,3 +193,4 @@ Give the new `build_id` to the crash reporter as `X-Build-Id`: in Blazium Engine
 
 - https://docs.blazium.games/docs/deploy
 - https://docs.blazium.games/docs/cli
+- https://docs.blazium.games/docs/cli/reference
