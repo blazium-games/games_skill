@@ -10,6 +10,8 @@ license: MIT
 
 `chauffeur lobby publish --dir <path>` packs `.lua` and `.luau` files plus an optional `blazium.json` (up to 16 KiB) into an uncompressed ZIP, refuses any other script language or file type, and uploads through the uploader. `chauffeur lobby list` and `chauffeur lobby status` show the stored packs and the checksum the next lobby loads. The game editor Scripted lobby tab shows the same history. The page does not upload the pack.
 
+A client that cannot hold the login session reaches the lobby routes with a scoped `lobby` token: `Blazium.request_token("lobby")` on a Blazium engine host, `RequestToken("lobby")` in a native Unity or Unreal build, or `POST /blazium/token` with `{"audience":"lobby"}` in a browser build. A `sapi` token is not accepted on lobby routes.
+
 A seated pack can call these on `lobby`. The host performs them. The pack never sees the host token.
 
 - `unlock_achievement(user, slug)` and `set_stat(user, slug, value)` write progress when that definition lists `scripted_lobby`.

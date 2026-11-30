@@ -97,8 +97,15 @@ Other chauffeur commands:
 | Task | Command |
 |------|---------|
 | Symbols for an existing build | `chauffeur symbols --build-id <build_id> ./symbols` (`upload_symbols_info` returns it) |
-| Store images | `chauffeur media cover art/cover.png`, `chauffeur media thumbnail art/thumb.png`, `chauffeur media add shots/*.png`, `chauffeur media list` |
+| Store images | `chauffeur media cover art/cover.png`, `chauffeur media thumbnail art/thumb.png`, `chauffeur media add shots/*.png`, `chauffeur media list`, `chauffeur media delete <uid>`, `chauffeur media move <uid> --to N`, `chauffeur media order <uid>...` |
 | List builds, files, and symbol counts | `chauffeur builds list` |
+| Which game the key belongs to | `chauffeur info` |
+| Player bug reports | `chauffeur bugs`, `chauffeur bugs screenshot <uid>`, `chauffeur bugs log <uid>`, `chauffeur bugs pull <uid>` |
+| Achievements, stats, funnels, presence writers | `chauffeur progress show`, `chauffeur progress apply --file progress.yml` |
+| Item definitions and mint keys | `chauffeur items list\|create\|edit\|icon\|schema\|give\|set`, `chauffeur mint-key list\|create\|rename\|revoke` (the mint secret prints once) |
+| Scripted API and lobby packs | `chauffeur sapi init\|add\|validate\|test\|dev\|publish\|pull\|features\|feature`, `chauffeur lobby publish\|set\|data` (see `blazium-games-sapi` and `blazium-games-lobby-pack`) |
+| Patron tiers and posts (account token, not the deploy key) | `chauffeur patron status\|list\|tiers\|tier\|posts\|post` |
+| Published blog posts (no key) | `chauffeur blog`, `chauffeur blog show <slug>` |
 | Machine-readable output | Add `--json`; exit codes are 0 ok, 1 usage, 2 API error, 3 network |
 
 Errors print the API code with a hint. See https://docs.blazium.games/docs/cli/troubleshooting

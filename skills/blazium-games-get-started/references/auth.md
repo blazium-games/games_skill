@@ -37,7 +37,7 @@ On the consent page the user picks:
 |--------|--------|
 | Account | All games the user owns or admins, plus account tools |
 | Single project | Only that game. Account tools (`get_profile`, `get_setup`, `list_mcp_keys`, `request_mcp_key`, `create_game`, `get_account`, approvals, payments, `blazium-games://me`) and other games return `403` code `4030` |
-| Preset | **Store page**, **CI**, **Crash triage**, **Keys**, **Money**, **Anticheat**, or **Full access**. A tool outside the preset returns `4073`. **Full access** does not include anticheat. **Anticheat** grants only `mcp:anticheat` |
+| Preset | **Store page**, **CI**, **Crash triage** (`mcp:crash.read mcp:analytics.read`), **Bugs** (`mcp:bugs.read mcp:bugs.write`), **Steam** (`mcp:steam.manage`), **Keys**, **Money**, **Anticheat**, **Read-only**, or **Full access**. A tool outside the preset returns `4073`. **Full access** does not include anticheat. **Anticheat** grants only `mcp:anticheat` |
 | Read-only access | Only `mcp:read` is granted. Any write returns `403` code `4031` "This token is read-only" |
 
 Revoke grants at https://blazium.games/settings/mcp.
