@@ -10,7 +10,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_game` | `uid` | | One game's settings and store page fields |
 | `get_lobby` | `uid` | | Lobby settings and published packs: enabled, relay or scripted, TURN, the active checksum, and pack history |
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
-| `create_game` | `name` (required), `tagline`, `description`, `visibility`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`) |
+| `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`) |
 | `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it |
 | `get_game_analytics` | `uid`, optional `build` | | Visitor analytics plus registered funnel events: count, unique devices, and a daily series |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
@@ -44,11 +44,10 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_crash_download` | `uid`, `crash_id`, `kind` (`dump`, `log`, or `stack`; default `dump`) | | Private download URL valid for 1 hour |
 | `get_deploy_info` | `uid` | | Upload, crash, and events URLs, recent builds, and env var names. get_deploy_info lists the short code only. It does not include the access token or the secret |
 | `list_game_builds` | `uid` | | Up to 50 builds. Each `build_id` is the `X-Build-Id` for crash reporters |
-| `delete_game_build` | `uid`, `build_id` | write | Deletes one build after the owner approves |
+| `delete_build` | `uid`, `build_id` | write | Deletes one build after the owner approves. A public game must keep a clean build |
 | `add_game_admin` | `uid`, `invite` | write | Invites an admin. Owner only, and the owner approves |
 | `remove_game_admin` | `uid`, `admin_id` | write | Removes an admin. Owner only |
 | `delete_game` | `uid` | write | Deletes a game the caller owns, after the owner approves |
-| `get_account_analytics` | none | account | Analytics across the account's games |
 | `get_game_build` | `uid`, `build_id` | | One build with its files and crash reporter headers |
 | `list_mcp_keys` | none | account | MCP API key prefixes. Secrets are never returned |
 | `request_mcp_key` | `idempotency_key` | account, write | Issue a new MCP API key and invalidate every previous one. Waits for the human's approval, then returns the secret once |
@@ -57,7 +56,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `promote_build` | `uid`, `channel`, `build_id`, `expires_in_hours`, `idempotency_key` | write | Point a channel at a clean build. `stable` waits for the human's approval |
 | `rollback_channel` | `uid`, `channel` | write | Move a channel back to its previous build |
 | `list_crash_groups` | `uid` | | Up to 100 crash groups by cause, most recently seen first, with counts per build and a sample crash id |
-| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `webhooks`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. The signing key is not the bug reporter key |
+| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `webhooks`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. The signing key is never returned by `get_crash_reporter` and is not the bug reporter key |
 | `get_build_provenance` | `uid`, `file_uid` | | Uploader, deploy key reference, upload time, checksum, and scan history of a file |
 | `list_reviews` | `uid`, `unreplied`, `page` | | Player reviews with the summary (enjoyed, quality average and counts, would play with friends) |
 | `reply_to_review` | `uid`, `review_uid`, `text` | write | Public reply to a review; empty text removes it |
@@ -66,18 +65,17 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_bug_screenshot` | `uid`, `bug_uid` | | One-hour link, not the image |
 | `get_bug_log` | `uid`, `bug_uid`, `offset` | | One log page. Follow `next_offset` |
 | `update_bug_ticket` | `uid`, `bug_uid`, `status` (`open`, `fixed`, `unidentified`, `closed`) | `mcp:bugs.write` | Set status. Closed stays silent in the game |
-| `get_bug_reporter` / `set_bug_reporter` | `uid`, and for set: `enabled`, `daily_cap`, `webhooks`, `refresh_signing_key` | `mcp:bugs.read` / `mcp:bugs.write` | Per-game in-game reporter. The signing key is unique to the game |
-| `get_review_reporter` | `uid` | `mcp:read` | New-review webhooks: enabled, webhook URLs, and that game's signing key. The key is not the sale, crash, or bug reporter key |
+| `get_bug_reporter` / `set_bug_reporter` | `uid`, and for set: `enabled`, `daily_cap`, `webhooks`, `refresh_signing_key` | `mcp:bugs.read` / `mcp:bugs.write` | Per-game in-game reporter. The signing key is unique to the game, is never returned by `get_bug_reporter`, and `refresh_signing_key` returns the new key only |
+| `get_review_reporter` | `uid` | `mcp:read` | New-review webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the sale, crash, or bug reporter key |
 | `set_review_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:catalog.write` | Turns new-review webhooks on, replaces up to five https URLs, or refreshes the signing key. An edit or a delete does not send |
-| `get_sale_reporter` | `uid` | `mcp:money` | Sale and refund webhooks: enabled, webhook URLs, and that game's signing key. The key is not the review, crash, or bug reporter key |
+| `get_sale_reporter` | `uid` | `mcp:money` | Sale and refund webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the review, crash, or bug reporter key |
 | `set_sale_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:money` | Turns sale and refund webhooks on, replaces up to five https URLs, or refreshes the signing key |
 | `get_steam_auth` / `set_steam_auth` | `uid`, and for set: `app_id`, `web_api_key`, `ticket_secret`, `enabled`, `confirm` | `mcp:steam.manage` | Write-only Web API key and ticket secret. Disable deletes both only when `confirm` is true |
 | `unlink_steam` | `uid`, `confirm` | `mcp:steam.manage` | Unlinks Steam. `confirm` only after the human agrees |
 | `rotate_steam_key` | `uid`, `confirm` | `mcp:steam.manage` | Replaces the Web API key. The new key is returned once |
 | `resync_steam` | `uid`, `confirm`, optional `groups`, `web_api_key` | `mcp:steam.manage` | Imports the chosen groups again |
-| `import_steam_game` | `app_id`, `web_api_key`, `confirm`, optional `groups`, `uid` | developer | Imports a Steam page. `confirm` only after the human agrees |
+| `import_steam` | `app_id`, `web_api_key`, optional `uid`, `groups`, `enable_auth`, `ticket_secret`, `auto_license` | developer | Imports a Steam store page into a new draft or an existing listing. Price, press, and images are skipped unless named in `groups` |
 | `set_anonymous_downloads` | `uid`, `enabled`, `confirm_no_license` | `mcp:write` | Anonymous downloads, the full web build, and the web demo for signed-out visitors. Turning them on needs the human's confirm, and a free game |
-| `set_adult_content` | `show`, `confirm_18` | account, write | Adult listings. Turning them on needs the human to confirm they are 18 or older |
 | `list_copyright_notices` | none | | Paid copyright (DMCA) notices about the account's content, with status and how many of its links each names |
 | `get_copyright_notice` | `uid` | | One notice: claimant, work, statements, the account's named links, staff messages, decision, and `reply_to`. Read only; the human replies by email with the reference in the subject |
 | `get_game_chat` | `uid` | | The game's IRC channel (`irc_channel`), whether guests may join (`chat_guests`), and who is banned or muted with when each mute ends |

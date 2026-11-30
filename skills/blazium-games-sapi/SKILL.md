@@ -47,6 +47,7 @@ Ten ready-made features (`hub`, `daily`, `wheel`, `chests`, `quests`, `leaderboa
 - `get_sapi_features` lists what is on, what each needs and which are sensitive. `get_sapi_feature_history` shows who changed it.
 - `enable_sapi_feature` changes nothing: give the owner the link it returns. Never ask for the owner's password or try to work around it. A deploy key and an MCP key can turn a feature off (`disable_sapi_feature`, with `cascade` for features that need it), never on.
 - A call to a feature that is off answers `403` `feature_disabled` (`4323`) before any script runs. Treat it as "ask the owner", not as a bug in the script.
+- From the terminal, `chauffeur sapi features` lists the same state, `chauffeur sapi feature status` and `chauffeur sapi feature history` show who changed it, `chauffeur sapi feature disable <feature> [--cascade]` turns one off, and `chauffeur sapi feature enable <feature>` only prints what to ask the owner.
 - To edit a live pack, `get_sapi_pack_files` and `get_sapi_file` read it, `chauffeur sapi pull --dir sapi` downloads it, then test and publish again.
 - A game that started before features existed keeps running every feature until the owner chooses to manage them.
 
@@ -54,6 +55,7 @@ Ten ready-made features (`hub`, `daily`, `wheel`, `chests`, `quests`, `leaderboa
 
 Do not write these ten features from scratch. Copy a base script, then adapt it. They live in `base/` of the public repo https://github.com/blazium-games/scripted_api_examples, next to `base/lib/` (`router`, `guard`, `state`, `plan`, `reward`). Reference: https://docs.blazium.games/docs/scriptable/base-scripts.
 
+- `chauffeur sapi init --dir sapi --features hub,daily` creates a pack with `lib/` and the starter scripts you pick; `chauffeur sapi add <feature>` copies one more into an existing pack. Neither turns the feature on.
 - Prefer configuration to code: change the feature's config (`daily_config`, `wheel_config`, `economy_config`, and so on) with `set_sapi_config` or `chauffeur sapi config set <name> '<json>'`.
 - When you do copy a script, copy `lib/` with it, keep the `CALL:merge` action so guest sign-ins still merge, and add sub-routes such as `actions["POST:custom/craft"]`. Examples: `examples/extend-base-feature`, `examples/custom-feature`.
 - `CALL:*` actions are internal. They run through `api.call` inside the pack, and a public HTTP client cannot send them. Server-only routes check `guard.server(req)`.
@@ -65,6 +67,14 @@ Do not write these ten features from scratch. Copy a base script, then adapt it.
 
 | Limit | Free | Grow | Scale |
 |---|---|---|---|
+| Pack size | 1 MiB | 4 MiB | 16 MiB |
+| Logic files per pack | 64 | 200 | 500 |
+| Packs kept | 8 | 20 | 50 |
+| Schedules | 5 | 20 | 100 |
+| Secrets | 10 | 50 | 200 |
+| Config values | 100 | 1,000 | 4,000 |
+| Time per call | 500 ms | 1.5 s | 3 s |
+| Memory per call | 4 MiB | 12 MiB | 16 MiB |
 | Third-party calls (`api.http`, `webhook.send`, `items.list`) per request | 2 | 4 | 8 |
 | Third-party calls per hour | 120 | 5,000 | 50,000 |
 | Third-party timeout | 3 s | 5 s | 8 s |
@@ -86,10 +96,9 @@ chauffeur sapi publish --dir sapi --channel beta --activate
 
 How to validate and test, in this order:
 
-1. `validate --plan free` (or `grow`, `scale`) checks the pack against that plan's limits. Validate against the lowest plan the game must run on.
+1. `validate --plan free` (or `premium`, `business`; `grow` and `scale` are accepted as aliases) checks the pack against that plan's limits. Validate against the lowest plan the game must run on.
 2. `test` runs every `*.test.luau` file, which returns a table of test functions. Use `t.call(target, { user, service, method, body, query })` (`method = "CALL"` for internal actions), `t.clock.set` and `t.clock.advance` for cooldowns and day rollovers, and `t.eq` and `t.ok` to assert. Use a unique player id in each test, because storage persists across tests in one run.
-3. `dev` serves the pack locally, which is how you try a route before anything is published.
-4. Publish to `beta` with `--activate`, call it, read `get_sapi_logs`, then promote the same checksum to `stable`.
+3. Publish to `beta` with `--activate` (or run `chauffeur sapi dev --dir sapi --channel beta`, which validates, publishes and activates in one step on that live channel), call it, read `get_sapi_logs`, then promote the same checksum to `stable`.
 
 `validate` and `test` run a `games_sapi` binary that chauffeur finds from `--binary`, `SAPI_BINARY` or `PATH`; it downloads nothing, so without the binary `validate` only checks plan limits and does not compile the Luau. Add `*.test.luau` files for every recipe you copy.
 
@@ -109,7 +118,7 @@ Promote by activating the same checksum on `stable`: `activate_sapi_pack` with t
 
 - Godot: the `BlaziumSapi` node, `invoke(logic, args, opts)` (`call_logic` is an alias), with `call_completed` and `call_failed` signals. It sends a short-lived token for the game, never the login session, plus the channel and an `Idempotency-Key`, and retries `429` and `503`.
 - Any HTTP client: `Authorization: Bearer <scoped token>` for `auth = "user"` (the SDK or web player requests it; a login session token is not what the Scripted API takes), `X-Sapi-Key` with a game server key (`request_server_key`) for `service`, `X-Blazium-Channel` for the channel, and `Idempotency-Key` on writes that may be retried.
-- Unity (`BlaziumUnitySapi.Create()`, `Call` from a coroutine) and Unreal (`UBlaziumSapi::CallLogic`) have clients. They ask the SDK for the token (`BlaziumApi.RequestToken("sapi")`). A browser build asks `POST /blazium/token` on the play origin.
+- Unity (`BlaziumUnitySapi.Create()`, `Call` from a coroutine) and Unreal (`UBlaziumSapi::CallLogic`) have clients. They ask the SDK for the token (`BlaziumApi.RequestToken("sapi")`). A Blazium engine game calls `Blazium.request_token("sapi")` on the engine host (the host returns `ok`, `token`, `audience`, `game_uid`, `expires_at`, `expires_in`, or `ok = false` with a `code`). A browser build asks `POST /blazium/token` on the play origin.
 - Discord activities need the `/blazium/sapi` to `sapi.blazium.online` URL mapping.
 
 ## Errors

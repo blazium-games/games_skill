@@ -54,7 +54,7 @@ On first use Cursor opens a browser for OAuth. On the consent page the user choo
 
 - **Account**: every game they own or admin, plus account tools such as `create_game` and `request_mcp_key`.
 - **A single project**: only that game. Account-only tools return `403` with code `4030`.
-- **A preset**: **Store page**, **CI**, **Crash triage**, **Keys**, **Money**, **Read-only**, or **Full access**. A tool outside the preset returns `4073`; a write with a read-only token returns `4031`.
+- **A preset**: **Store page**, **CI**, **Crash triage**, **Bugs**, **Steam**, **Keys**, **Money**, **Anticheat**, **Read-only**, or **Full access**. A tool outside the preset returns `4073`; a write with a read-only token returns `4031`.
 
 For playing and buying as a player, the plugin also ships `blazium-games-player` at `https://mcp.blazium.games/player`, which has its own consent. See the `blazium-games-player` skill.
 

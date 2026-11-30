@@ -56,13 +56,12 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `report_bug` | write | File a bug ticket with the developers (10 per day); `include_dump` / `include_log` return one-time upload URLs |
 | `games_friends_play` | read | What friends are playing now, then what they played in the last 14 days; `live_only` skips the recent list |
 | `list_friends` | read | Friends with presence, plus incoming and sent requests with their `request_uid` |
-| `remove_friend` | write | Removes a friend by username |
+| `unfriend` | write | Removes a friend, or cancels an outgoing request, by username |
 | `get_presence` | read | What you are playing, and whether that is shared |
+| `set_presence` | write | Set presence to online, playing, or offline. Playing requires a game you own |
 | `set_presence_sharing` | write | `share` true shows friends what you are playing |
-| `get_inventory` | read | Items you hold. Page with `cursor` |
-| `list_listings` | read | Your marketplace listings |
-| `create_listing` | write | Lists items for sale: `uid`, `price_cents`, and `item_ids` or `itemdef_id` with `count` |
-| `cancel_listing` | write | Cancels a listing by `listing_id` |
+| `get_my_inventory` | read | Items in this account's inventory |
+| `list_market` | read | Public item market for a game |
 | `send_friend_request` | write | Send a request by username (20 per day, verified email). Accepts theirs if they already asked |
 | `respond_friend_request` | write | Accept or decline an incoming request |
 | `redeem_key` | write | Redeem a game key or gift link the human gave you; a game they already own leaves the key unused |
