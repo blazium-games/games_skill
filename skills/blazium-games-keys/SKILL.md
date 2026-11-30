@@ -11,7 +11,7 @@ Blazium Games has two kinds of credentials:
 | Credential | Used by | Rotate with | List with |
 |------------|---------|-------------|-----------|
 | MCP API key (`bgames_mcp_...`) | MCP clients without OAuth | `request_mcp_key` | `list_mcp_keys` |
-| Deploy key (access token and secret) | chauffeur CLI and CI uploads (builds, symbols, store images) | `request_deploy_key` | `get_deploy_info` (`keys[]`, short code only). The access token stays on the Deploy keys tab |
+| Deploy key (access token and secret) | chauffeur CLI and CI uploads (builds, symbols, store images) and downloads (crash dumps, logs and stack traces, symbols, build files, store images); it reads only that game's data and changes no ticket or crash | `request_deploy_key` | `get_deploy_info` (`keys[]`, short code only). The access token stays on the Deploy keys tab |
 
 ## Invoke This Skill When
 

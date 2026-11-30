@@ -108,7 +108,7 @@ Stacks from minidumps only show addresses until Breakpad symbols are uploaded fo
 2. Make `.sym` files: `cargo install dump_syms`, then `dump_syms <pdb|binary|dSYM> > symbols/<name>.sym`.
 3. Upload: `chauffeur symbols --build-id <build_id> symbols/`, or `--symbols symbols/` on `chauffeur addfiles`. `upload_symbols_info` returns the exact command.
 
-Check with `list_build_symbols`. Details: https://docs.blazium.games/docs/cli/symbols
+Check with `list_build_symbols`. To get a build's symbols back (for a local `minidump_stackwalk`), run `chauffeur builds symbols pull <build_id> --dir symbols`. Details: https://docs.blazium.games/docs/cli/symbols
 
 ## 6. Verify
 
@@ -117,7 +117,7 @@ Check with `list_build_symbols`. Details: https://docs.blazium.games/docs/cli/sy
 3. Run the game once and check that the events arrive with `get_game_analytics`. `get_build_health` rates a build once enough devices have launched it.
 4. Hand off to `blazium-games-debug-crash` to read the crash.
 
-To hear about new crashes and bug reports without polling the lists, subscribe to `crash.created` (optionally for one `build_id`) and `bug.created` for the game with `events/poll`, `events/stream`, a webhook (`events/subscribe`), or the `watch_game_events` prompt. Crashes need `mcp:crash.read` and bug tickets `mcp:bugs.read`. Events carry ids only; read each with `get_crash` or `get_bug_ticket`. A terminal can run `chauffeur events tail --event bug.created`.
+To hear about new crashes and bug reports without polling the lists, subscribe to `crash.created` (optionally for one `build_id`) and `bug.created` for the game with `events/poll`, `events/stream`, a webhook (`events/subscribe`), or the `watch_game_events` prompt. Crashes need `mcp:crash.read` and bug tickets `mcp:bugs.read`. Events carry ids only; read each with `get_crash` or `get_bug_ticket`. A terminal or CI job with the deploy key can run `chauffeur events tail --event crash.created` (or `bug.created`), then `chauffeur crashes pull <crash_id> --dir crashes` to save the dump, log and stack trace. `chauffeur crashes pull --since 24h --dir crashes` fetches the last day and keeps files it already has, so it suits a scheduled job. Dumps can hold player memory: keep them private.
 
 If nothing arrives, check that `X-Build-Id` belongs to this game (`get_game_build`) and that the endpoint is the `crash_ingest` URL from `get_deploy_info`.
 

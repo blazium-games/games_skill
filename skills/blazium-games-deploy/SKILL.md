@@ -6,7 +6,7 @@ license: MIT
 
 # Blazium Games: Deploy Builds
 
-Register a build, upload its files, and keep the returned `build_id` for crash reporting. Builds and symbols only upload through the chauffeur CLI or the upload API with the game's deploy key. Store images upload through chauffeur or the game's edit page on the website. MCP can list and delete them but never uploads.
+Register a build, upload its files, and keep the returned `build_id` for crash reporting. Builds and symbols only upload through the chauffeur CLI or the upload API with the game's deploy key. Store images upload through chauffeur or the game's edit page on the website. MCP can list and delete them but never uploads. The same deploy key also downloads crashes, symbols, build files and store images (`chauffeur crashes pull`, `builds symbols pull`, `builds files pull`, `media pull`).
 
 ## Invoke This Skill When
 
@@ -99,12 +99,15 @@ Other chauffeur commands:
 | Symbols for an existing build | `chauffeur symbols --build-id <build_id> ./symbols` (`upload_symbols_info` returns it) |
 | Store images | `chauffeur media cover art/cover.png`, `chauffeur media thumbnail art/thumb.png`, `chauffeur media add shots/*.png`, `chauffeur media list`, `chauffeur media delete <uid>`, `chauffeur media move <uid> --to N`, `chauffeur media order <uid>...` |
 | List builds, files, and symbol counts | `chauffeur builds list` |
+| Download a build's symbols or files (sha256 checked, resumable, `--max-size` caps one file) | `chauffeur builds symbols <build_id>` and `pull`, `chauffeur builds files <build_id>` and `pull [--file <uid>]`. Web builds and files still being scanned are not served |
+| Crash reports, dumps, logs, stack traces | `chauffeur crashes [--since 24h --build-id <id> --group <id>]`, `crashes groups`, `crashes get <id>`, `crashes stack <id>`, `crashes dump <id> --out f`, `crashes log <id> --out f`, `crashes pull [id] --dir crashes` |
+| Download the store images | `chauffeur media pull --dir art` |
 | Which game the key belongs to | `chauffeur info` |
-| Player bug reports | `chauffeur bugs`, `chauffeur bugs screenshot <uid>`, `chauffeur bugs log <uid>`, `chauffeur bugs pull <uid>` |
-| Wait for a build's virus scan or new bug reports | `chauffeur events tail --event build.scanned` or `--event bug.created` (prints each event as it arrives; `--json` for one JSON line each), `chauffeur events list --since 2h` |
+| Player bug reports | `chauffeur bugs`, `chauffeur bugs screenshot <uid>`, `chauffeur bugs log <uid>`, `chauffeur bugs pull <uid> [--with-crash]` |
+| Wait for a build's virus scan or new bug reports | `chauffeur events tail --event build.scanned`, `--event bug.created` or `--event crash.created` (prints each event as it arrives; `--json` for one JSON line each), `chauffeur events list --since 2h` |
 | Achievements, stats, funnels, presence writers | `chauffeur progress show`, `chauffeur progress apply --file progress.yml` |
 | Item definitions and mint keys | `chauffeur items list\|create\|edit\|icon\|schema\|give\|set`, `chauffeur mint-key list\|create\|rename\|revoke` (the mint secret prints once) |
-| Scripted API and lobby packs | `chauffeur sapi init\|add\|validate\|test\|dev\|publish\|pull\|features\|feature`, `chauffeur lobby publish\|set\|data` (see `blazium-games-sapi` and `blazium-games-lobby-pack`) |
+| Scripted API and lobby packs | `chauffeur sapi init\|feature add\|logic add\|logics\|validate\|test\|dev\|publish\|pull\|call\|features\|feature`, `chauffeur lobby publish\|set\|data` (see `blazium-games-sapi` and `blazium-games-lobby-pack`) |
 | Patron tiers and posts (account token, not the deploy key) | `chauffeur patron status\|list\|tiers\|tier\|posts\|post` |
 | Published blog posts (no key) | `chauffeur blog`, `chauffeur blog show <slug>` |
 | Machine-readable output | Add `--json`; exit codes are 0 ok, 1 usage, 2 API error, 3 network |
