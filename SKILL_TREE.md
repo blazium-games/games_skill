@@ -10,8 +10,9 @@ The guide is [docs.blazium.games](https://docs.blazium.games). This file is the 
 - Platform map: https://blazium.games/llms.txt
 - Which files exist, and which do not: https://docs.blazium.games/docs/discovery
 - Introduction: https://docs.blazium.games/docs/intro
-- Developer server card: https://mcp.blazium.games/.well-known/mcp/server-card.json
-- Player server card: https://mcp.blazium.games/.well-known/mcp/player-server-card.json
+- Developer server card: https://mcp.blazium.games/developer/server-card
+- Player server card: https://mcp.blazium.games/player/server-card
+- AI Catalog: https://mcp.blazium.games/.well-known/ai-catalog.json
 
 ## Start here
 

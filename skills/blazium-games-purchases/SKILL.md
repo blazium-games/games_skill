@@ -73,9 +73,9 @@ Call `purchase_game` (or `donate_to_game` with the same `amount_cents`) with:
 
 The result has `approval_required: true` and an `approval` with its `uid`. The human got an email with a link and a 6-digit code.
 
-1. Tell the human: approve with the link in the email, or read you the code.
+1. Tell the human: approve with the link in the email, or read you the code. A client with URL elicitation opens the approval page for them instead.
 2. If they give you the code, call `confirm_approval` with `approval_id` and `code`. `4216` means the code is wrong or expired.
-3. Otherwise call `get_approval` after they say they approved. `status` is `pending`, `approved`, `denied`, `expired`, or `used`.
+3. Otherwise call `get_approval` after they say they approved, or wait for the `approval.decided` event when events are on. `status` is `pending`, `approved`, `denied`, `expired`, or `used`.
 4. Once `approved`, call `purchase_game` (or `donate_to_game`) again with the same `idempotency_key` and `confirm_total_cents`. The approval covers only that purchase and expires after 30 minutes; if it expired, the retry sends a new email.
 
 ## 5. Download

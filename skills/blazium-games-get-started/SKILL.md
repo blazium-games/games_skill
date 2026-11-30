@@ -20,8 +20,9 @@ Use these instead of browsing the website. Signed-in pages do not have facts the
 - Docs map: https://docs.blazium.games/llms.txt
 - Platform map: https://blazium.games/llms.txt
 - One project's public facts: `https://<username>.blazium.games/<vanity_name>/llms.txt`
-- Developer server card: https://mcp.blazium.games/.well-known/mcp/server-card.json
-- Player server card: https://mcp.blazium.games/.well-known/mcp/player-server-card.json
+- Developer server card: https://mcp.blazium.games/developer/server-card
+- Player server card: https://mcp.blazium.games/player/server-card
+- AI Catalog listing both: https://mcp.blazium.games/.well-known/ai-catalog.json (the older `/.well-known/mcp/server-card.json` cards are removed in 1.31.0)
 - Which files exist, and which do not: https://docs.blazium.games/docs/discovery
 
 ## Invoke This Skill When
@@ -87,6 +88,7 @@ If OAuth is not possible (headless CI, remote agents), use an API key instead. S
 | Set achievements, stats, funnels, or presence writers | `get_achievements`, `set_achievements`, `get_stats`, `set_stats`, `get_funnels`, `set_funnels`, `get_presence_writers`, `set_presence_writers` ([tools](./references/tools.md)). A game reads unlocks and stats with `progress()` and sets a client status with `set_presence` when `client` is a writer. A game or private server key reads one owner with `GET /api/v1/server/progress?user_uid=`. |
 | Rotate MCP or deploy keys | `blazium-games-keys` |
 | Moderate a game's chat channel (guests, bans, mutes) | `get_game_chat`, then `set_chat_guests`, `ban_chat_user`, or `suspend_chat_user` only when the human asks ([tools](./references/tools.md)) |
+| Learn when a bug, crash, sale, refund, review, build scan, or approval happens | The `watch_game_events` prompt: `events/poll`, `events/stream`, or `events/subscribe` with a signed webhook, or `list_game_events` ([tools](./references/tools.md#events)) |
 | Find, review, or play games as a player, or get a chat token | `blazium-games-player` |
 | Buy a game or donate | `blazium-games-purchases` |
 
