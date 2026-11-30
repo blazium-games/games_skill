@@ -104,6 +104,16 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `rotate_oauth_app_secret` | `uid`, `app_id` | mcp:write | Replaces the secret. The new one is shown once |
 | `delete_oauth_app` | `uid`, `app_id` | mcp:write | Deletes the application |
 
+## Events
+
+The same feed as `events/list`, `events/poll`, `events/stream`, `events/subscribe` and `events/unsubscribe` ([docs](https://docs.blazium.games/docs/mcp/events)). They answer only while events are turned on; `initialize` then lists `io.modelcontextprotocol/events`.
+
+| Tool | Inputs | Access | What it does |
+|------|--------|--------|--------------|
+| `list_event_subscriptions` | optional `uid` | | This account's webhook subscriptions: event, game, callback host, agent, last delivery, active. Never a callback URL or secret |
+| `list_game_events` | `uid`, optional `event` (`bug.created`, `crash.created`, `sale.completed`, `refund.created`, `review.created`, `build.scanned`), `cursor` | the event's read scope | The `events/poll` answer for one game. No cursor starts from now; pass the returned `cursor` next time |
+| `revoke_event_subscription` | `sub_id` | | Stops one webhook subscription. `events/subscribe` makes a new one |
+
 ## Tools, mods and press
 
 A tool, mod or plugin names the game it is for with `parent` on `create_game` or `update_game`: `{"game": "uid-or-vanity"}` for a listing on Blazium Games, or `{"external_name": "...", "external_url": "https://..."}` for one that isn't. The parent's store page lists it under **Tools and utilities** or **Mods and plugins**.

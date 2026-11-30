@@ -25,6 +25,7 @@ Go from "players are crashing" to a root cause and a fix in the user's code.
 2. A group whose reports all come from the newest build usually means a regression in that build.
 3. Pick the crash the user named, or the `sample_crash_id` of the group with the highest count. `list_game_crashes` lists individual reports when you need more than the sample.
 4. Call `list_bug_tickets` and follow `next_page` for the player's side: what they were doing, in their words. A ticket with an attached dump or log has a `crash_id` you can read like any other crash. `request_bug_screenshot` returns a link. `get_bug_log` returns one page; call it again with `next_offset`. Saving the files is `chauffeur bugs pull`.
+5. When the user wants to catch the next one as it happens, watch `crash.created` and `bug.created` on the events feed (`events/poll` or `events/stream`, or the `watch_game_events` prompt) and read each new id with `get_crash` or `get_bug_ticket`.
 
 ## 2. Read the report
 

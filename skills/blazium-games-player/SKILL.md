@@ -57,6 +57,7 @@ The player server acts for one player. It sees the account, wallet, and library,
 | Join or leave a beta | `set_channel` (`beta` or `stable`), then `install_build` |
 | Play a game | `launch_game`, then give them the `blazium://game/<uid>` link. BlaziumLauncher is the Windows program and listens on port 39220. It installs under the shared Blazium folder. Hand over the link; do not fetch the installer unless they ask. `blazium://buy/<uid>` opens the store page and does not install. Game chat is IRC on `irc.blazium.online` port 6697 |
 | Download a game they own or a free game | Step 5 (Download) of [purchases](../blazium-games-purchases/SKILL.md) |
+| Hear about a paid purchase, a decided approval, a friend request, or an update to a library game | When `initialize` lists `io.modelcontextprotocol/events`: `events/poll` (start with `cursor: null`) or `events/stream` for `purchase.completed`, `approval.decided`, `friend.request`, or `library.game_updated`. Needs `player:read`. Answer a friend request only when they ask |
 
 ## Errors
 

@@ -51,6 +51,8 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 
 `mcp.json` points at `https://mcp.blazium.games/developer` and `https://mcp.blazium.games/player`. `https://mcp.blazium.games/mcp` still reaches the developer server. A token belongs to one server.
 
+The same skills are also served over MCP, so an agent connected to a server can read them without installing this repository: `skills/list` and `skills/get` (the Skills extension), and `skill://` resources for each file, with digests that match `/.well-known/agent-skills/index.json` on blazium.games. The player server serves get-started, player and purchases; the developer server serves get-started and every other skill. See [Skills over MCP](https://docs.blazium.games/docs/mcp/skills). The servers are listed in the [AI Catalog](https://blazium.games/.well-known/ai-catalog.json) and described by their server cards at `https://mcp.blazium.games/developer/server-card` and `https://mcp.blazium.games/player/server-card`.
+
 - Claude Code reads `.claude-plugin/marketplace.json`.
 - Cursor reads `.cursor-plugin/marketplace.json`.
 - Codex reads `.agents/plugins/marketplace.json`.
