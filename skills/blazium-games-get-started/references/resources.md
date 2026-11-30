@@ -30,6 +30,7 @@ A host that supports MCP Apps (`2026-01-26`) renders a `ui://` resource beside t
 | `blazium-games://games/{uid}/crashes` | `game-crashes` | Crash reports for a game |
 | `blazium-games://games/{uid}/deploy` | `game-deploy` | Non-secret deploy endpoints and the short code of each deploy key |
 | `blazium-games://games/{uid}/builds` | `game-builds` | Uploaded builds and crash reporter build_ids |
+| `skill://{+path}` | `skills` | Files of the skills listed by `skills/list`. Start with `skill://<name>/SKILL.md` |
 
 `completion/complete` suggests the account's games for `{uid}`.
 

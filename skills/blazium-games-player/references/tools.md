@@ -87,6 +87,7 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `ui://blazium-games/account.html` | Verification, timezone, and links to finish sign-in on the website |
 | `ui://blazium-games/feedback.html` | Reviews, bug reports, taste, and tag suggestions. Send only what the human wrote |
 | `ui://blazium-games/friends.html` | Friends and requests. Send and answer only from a click |
+| `skill://{+path}` | Files of the player skills (`blazium-games-get-started`, `blazium-games-player`, `blazium-games-purchases`). Start with `skill://<name>/SKILL.md`; `skills/list` names them. No sign-in |
 
 ## More tools
 
