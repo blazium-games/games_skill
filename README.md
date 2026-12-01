@@ -42,6 +42,7 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 | `blazium-games-sapi` | `chauffeur sapi publish`, `get_sapi`, [Base scripts](https://docs.blazium.games/docs/scriptable/base-scripts), [examples](https://github.com/blazium-games/scripted_api_examples) |
 | `blazium-games-player` | [Player MCP](https://docs.blazium.games/docs/mcp/player) |
 | `blazium-games-purchases` | [Agent purchases](https://docs.blazium.games/docs/payments/agent-purchases) |
+| `blazium-games-payments-402` | [HTTP 402 (MPP & x402)](https://docs.blazium.games/docs/payments/mpp-and-x402), [CLI payments](https://docs.blazium.games/docs/cli/payments) |
 
 | Plugin | What it covers |
 |--------|----------------|

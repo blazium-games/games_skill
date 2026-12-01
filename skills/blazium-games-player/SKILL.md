@@ -37,7 +37,7 @@ The player server acts for one player. It sees the account, wallet, and library,
 |---|---|
 | Buy, donate, or top up | [purchases](../blazium-games-purchases/SKILL.md) |
 | See what they own | `get_library` |
-| Payouts or earnings | The player server has none: a player has a balance for top-ups and purchases, and no earnings, payouts or cash-out. A developer account collects money on the developer server (PayPal up to 14 business days, crypto up to 28 business days, or Stripe). Never enter anyone's payment details yourself |
+| Payouts or earnings | The player server has none: a player has a balance for top-ups and purchases, and no earnings, payouts or cash-out. A developer account collects money on the developer server (Stripe USD, Stripe Crypto up to 45 business days, Direct Solana up to 45 business days, or PayPal up to 14 business days). Never enter anyone's payment details yourself |
 | Something to play, and they haven't said what | `get_shelf` with `tonight`, `unheard_of` when they want something new, or `browser_playable` when they can't install anything, before a wide `recommend` |
 | Something to play right now | `recommend` with what they told you (`minutes`, `party_size`, `intent` in their words, `like_uid`, `os`). Give each pick with its `reasons` and `cautions`; don't add reasons of your own. If the results are empty, relay the `hint` and ask for one more constraint |
 | Why a game was or wasn't suggested | `why_this` with the same inputs; its `blockers` say what kept it out |

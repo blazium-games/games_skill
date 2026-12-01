@@ -21,10 +21,17 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `skip_authenticator` | write | Records that the human chose not to set up an authenticator. Call it only when the human asked. Later sign-in uses `confirm_account` with the email code |
 | `get_wallet` | read | Credit, top-up and spendable balances. A player has no earnings, payouts or cash-outs, so none are returned |
 | `list_wallet_transactions` | read | Ledger entries, newest first |
-| `get_payment_options` | read | Card and x402 USDC top-up options with fees |
+| `get_payment_options` | read | Card, MPP (`solana`, `tempo`, `stripe`), x402 V2 (`base`, `solana`), and Payment Channel options with fees |
 | `create_top_up_link` | buy | Card Checkout link for the human |
-| `create_x402_top_up` | buy | x402 payment requirements for a USDC top-up |
+| `create_mpp_top_up` | buy | HTTP 402 MPP challenge for a USDC top-up |
+| `pay_with_mpp` | buy | Submit an `Authorization: Payment` credential to settle an MPP top-up |
+| `create_x402_top_up` | buy | x402 V2 payment requirements for a USDC top-up |
 | `pay_with_x402` | buy | Submit the signed x402 payment |
+| `open_payment_channel` | buy | Register a funded Solana Payment Channel (`session` / `upto`) |
+| `list_payment_channels` | read | List your Solana Payment Channels |
+| `get_payment_channel` | read | Inspect one Solana Payment Channel and submitted vouchers |
+| `submit_channel_voucher` | buy | Submit a monotonic Ed25519 voucher on an open Solana Payment Channel |
+| `close_payment_channel` | buy | Close and settle a Solana Payment Channel and refund unspent USDC |
 | `quote_purchase` | read | Price, tax, and total |
 | `purchase_game` | buy | Buy a license from the balance |
 | `donate_to_game` | buy | Donate to a free game from the balance |

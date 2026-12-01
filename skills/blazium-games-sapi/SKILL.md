@@ -24,6 +24,8 @@ return {
     uses = { "boards", "progress" },     -- boards, secrets, progress, items, http, webhook, lobby
     data = { read = { "user" }, write = { "user" } },  -- global, channel, user
     rate = { per_user = 30, window = 60 },
+    -- Optional HTTP 402 / Payment Channel monetization:
+    -- payment = { price_cents = 5, mode = "402" }, -- mode: "402" or "channel"
     handler = function(req)
         local best = math.max(data.user:get("best") or 0, req.body.score)
         data.user:set("best", best)
