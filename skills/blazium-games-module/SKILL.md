@@ -20,3 +20,5 @@ Inside a Discord activity, the module sends API, login, and lobby traffic throug
 - Native Unity and Unreal builds reach the same call through the SDK (`RequestToken`, wire message 33). It needs an engine build that includes games_module #67; an older host answers `host_too_old`.
 
 See https://docs.blazium.games/docs/engines#scoped-tokens-from-the-engine-host.
+
+The native library's default host is BlaziumLauncher.

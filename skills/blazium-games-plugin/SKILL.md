@@ -18,4 +18,6 @@ The in-game bug call sends `X-Build-Id`, the log, and a screenshot. The screensh
 
 `transfer_item` is the player call. `socket_item`, `unsocket_item`, `set_item_stats`, and `use_item` fail on a player session. Those need the owner, an accepted admin, or a mint key.
 
+The native library's default host is BlaziumLauncher. This addon does not load that library.
+
 The long guide is [Engines](https://docs.blazium.games/docs/engines).

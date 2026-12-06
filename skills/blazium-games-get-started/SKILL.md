@@ -82,6 +82,9 @@ If OAuth is not possible (headless CI, remote agents), use an API key instead. S
 |------|-------|
 | Create or edit a store page | `blazium-games-store-page` |
 | Ship builds from CI or the CLI | `blazium-games-deploy` |
+| Download or install the desktop app | `blazium-games-launcher` |
+| Use the native game library | `blazium-games-sdk` |
+| Call the browser bridge | `blazium-games-web-sdk` |
 | Add crash reporting to a game | `blazium-games-crash-reporting` |
 | Investigate a crash | `blazium-games-debug-crash` |
 | Read visitor analytics | `blazium-games-analytics` |
