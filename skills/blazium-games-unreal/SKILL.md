@@ -16,4 +16,6 @@ Do not call client init and dedicated-server init in the same process. There is 
 
 `record_standard_events` is one batch of launch events with zero times, not a hook for each moment. Item calls are forwarded to the library. The server still rejects `socket_item`, `unsocket_item`, `set_item_stats`, and `use_item` on a player session.
 
+The native library's default host is BlaziumLauncher.
+
 The long guide is [Engines](https://docs.blazium.games/docs/engines).

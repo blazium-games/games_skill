@@ -16,7 +16,7 @@ Cursor: add `blazium-games/games_skill` from **Cursor Settings > Plugins**, then
 - Skills: `npm install @blazium-games/skills`, or Cursor Settings > Plugins > `blazium-games/games_skill`. Index: [SKILL_TREE.md](https://github.com/blazium-games/games_skill/blob/master/SKILL_TREE.md)
 - MCP: [developer server](https://docs.blazium.games/docs/mcp) at `https://mcp.blazium.games/developer` (`/mcp` still reaches it), and [player server](https://docs.blazium.games/docs/mcp/player) at `https://mcp.blazium.games/player`
 - CLI: `npm install -g @blazium-games/cli` (`chauffeur`), guide at [docs.blazium.games/docs/cli](https://docs.blazium.games/docs/cli)
-- Launcher: BlaziumLauncher at `{autopf}\Blazium\Games` on Windows. Shared tools are in `{autopf}\Blazium`. Setup from [Releases](https://github.com/blazium-games/games_launcher/releases), guide at [desktop app](https://docs.blazium.games/docs/storefront/desktop-app)
+- Launcher: download BlaziumLauncher for Windows and Linux at [blazium.games/app](https://blazium.games/app). The page shows the version from the launcher catalog. Guide: [desktop app](https://docs.blazium.games/docs/storefront/desktop-app)
 - Support: [blazium-games/support](https://github.com/blazium-games/support/issues). Status: [status.blazium.games](https://status.blazium.games)
 
 ## This repo
@@ -38,6 +38,10 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 | `blazium-games-plugin` | Godot addon `games_plugin` |
 | `blazium-games-unity` | Unity package `games_unity` |
 | `blazium-games-unreal` | Unreal plugin `games_unreal` |
+| `blazium-games-phaser` | Phaser game that plays in the web player |
+| `blazium-games-launcher` | Download BlaziumLauncher from [blazium.games/app](https://blazium.games/app) |
+| `blazium-games-sdk` | [Native SDK](https://docs.blazium.games/docs/sdk) |
+| `blazium-games-web-sdk` | [Web SDK](https://docs.blazium.games/docs/web-sdk) |
 | `blazium-games-lobby-pack` | `chauffeur lobby publish`, [Scripted lobby scripting](https://docs.blazium.games/docs/scriptable/scripted-lobby-scripting), [examples](https://github.com/blazium-games/scripted_lobby_examples) |
 | `blazium-games-sapi` | `chauffeur sapi publish`, `get_sapi`, [Base scripts](https://docs.blazium.games/docs/scriptable/base-scripts), [examples](https://github.com/blazium-games/scripted_api_examples) |
 | `blazium-games-player` | [Player MCP](https://docs.blazium.games/docs/mcp/player) |
@@ -52,7 +56,7 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 
 `mcp.json` points at `https://mcp.blazium.games/developer` and `https://mcp.blazium.games/player`. `https://mcp.blazium.games/mcp` still reaches the developer server. A token belongs to one server.
 
-The same skills are also served over MCP, so an agent connected to a server can read them without installing this repository: `skills/list` and `skills/get` (the Skills extension), and `skill://` resources for each file, with digests that match `/.well-known/agent-skills/index.json` on blazium.games. The player server serves get-started, player and purchases; the developer server serves get-started and every other skill. See [Skills over MCP](https://docs.blazium.games/docs/mcp/skills). The servers are listed in the [AI Catalog](https://blazium.games/.well-known/ai-catalog.json) and described by their server cards at `https://mcp.blazium.games/developer/server-card` and `https://mcp.blazium.games/player/server-card`.
+The same skills are also served over MCP, so an agent connected to a server can read them without installing this repository: `skills/list` and `skills/get` (the Skills extension), and `skill://` resources for each file, with digests that match `/.well-known/agent-skills/index.json` on blazium.games. The player server serves get-started, the launcher, player and purchases; the developer server serves get-started and every other skill. See [Skills over MCP](https://docs.blazium.games/docs/mcp/skills). The servers are listed in the [AI Catalog](https://blazium.games/.well-known/ai-catalog.json) and described by their server cards at `https://mcp.blazium.games/developer/server-card` and `https://mcp.blazium.games/player/server-card`.
 
 - Claude Code reads `.claude-plugin/marketplace.json`.
 - Cursor reads `.cursor-plugin/marketplace.json`.

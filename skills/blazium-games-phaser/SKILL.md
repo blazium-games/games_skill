@@ -15,4 +15,6 @@ Phaser is an official web player engine. Use engine `phaser`, the Phaser version
 - The plugin is https://github.com/blazium-games/games_phaser. The example is https://github.com/blazium-games/demo_game_phaser_example.
 - `declare_engine_compat` uses the slug `phaser`.
 
+It wraps `window.Blazium` and does not use the launcher.
+
 See https://docs.blazium.games/docs/phaser and https://docs.blazium.games/docs/web-player.
