@@ -1,6 +1,6 @@
 ---
 name: blazium-games-store-page
-description: Create or update a Blazium Games store page. Drafts the name, tagline, and description from a pitch, creates the page as a draft, updates copy, fills in the taxonomy, images, and similar titles until the listing check passes, sets a price or donations, and changes visibility. Use when the user wants to create a game page, write store copy, rename a game, price a game, accept donations, or publish a page on Blazium Games.
+description: Create or update a Blazium Games store page. Drafts the name, tagline, and description from a pitch, creates the page as a draft, updates copy, fills in the taxonomy, images, and similar titles until the listing check passes, sets a price or donations, changes visibility, and runs an alpha or beta listing. Use when the user wants to create a game page, write store copy, rename a game, price a game, accept donations, publish a page, or take alpha or beta applications on Blazium Games.
 license: MIT
 ---
 
@@ -52,7 +52,11 @@ Keep the returned `uid`.
 
 ## 3. Update
 
-Call `update_game` with `uid` and any of `name`, `tagline`, `description`, `visibility`, `asset_type`, `adult`, `indexable`, `parent`. An empty `parent` object clears it. To polish existing copy, run the `improve_game_copy` prompt with the current description first.
+Call `update_game` with `uid` and any of `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `asset_type`, `adult`, `indexable`, `parent`. An empty `parent` object clears it. To polish existing copy, run the `improve_game_copy` prompt with the current description first.
+
+`status` is the listing stage: `release`, `development`, `prototype`, `alpha`, `beta`, `onhold`, `archived`, or `cancelled`. `alpha` and `beta` close play and download except for the owner, an accepted admin, someone who already owns the game, or someone with a preview seat. `preview_auto_join` true lets a visitor join without approval. Turning it on does not accept people who are already waiting. Do not use `set_channel` for this. `set_channel` only switches which builds a player follows.
+
+`list_preview_applications` lists applicants (username, when they applied, preview seat or ownership; never an email). `decide_preview_application` takes `action` `accept`, `decline`, `remove`, or `grant` for one `user_uid`. Accept grants a preview seat. Decline and remove revoke it. `grant` gives that one person ownership and keeps their play time. `grant_preview_ownership` with `confirm: true` does that for every current holder. Pending, declined, and withdrawn applications stay as they are, and someone who already owns the game is skipped. Both grants wait for the account owner: approve with `approve_request` (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), then retry with the same `idempotency_key`. Run the grant while the game is still alpha or beta. Leaving both stages drops preview seats and does not create ownership. A preview seat is not ownership. Guide: https://docs.blazium.games/docs/storefront/alpha-beta
 
 For mods and plugins, set how to install them with `set_mod_settings` (`install_path` relative to the game folder, `loader` such as `bepinex`, markdown `instructions`). For press coverage, fill the press kit with `set_press_kit`; it powers the page's `/press` page and `press.zip`. If the game is also on Steam, GOG, Epic Games Store, itch.io or another store, read the current links with `get_store_links`, then pass the full list to `set_store_links` (one https link per store, on that store's own site); they show as "Also on". Players can suggest tags; list them with `hide_community_tag` without a `tag`, and hide one only when the user asks.
 
