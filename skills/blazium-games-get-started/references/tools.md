@@ -11,7 +11,10 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_lobby` | `uid` | | Lobby settings and published packs: enabled, relay or scripted, TURN, the active checksum, and pack history |
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
 | `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`) |
-| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it |
+| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. `preview_auto_join` lets people join without approval |
+| `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `next_before` is the next page |
+| `decide_preview_application` | `uid`, `user_uid`, `action` (`accept`, `decline`, `remove`, or `grant`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `grant` gives that person ownership and waits for the account owner |
+| `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
 | `get_game_analytics` | `uid`, optional `build` | | Visitor analytics plus registered funnel events: count, unique devices, and a daily series |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
 | `set_achievements` | `uid`, `achievements` | mcp:catalog.write | Replaces the achievement list |

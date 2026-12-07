@@ -3,7 +3,7 @@
 PACKS = {
     "blazium-games-developer": {
         "display": "Blazium Games Developer",
-        "description": "Publish on Blazium Games: store pages, builds, crashes, analytics, and keys.",
+        "description": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
         "skills": [
             "blazium-games-get-started",
             "blazium-games-store-page",
@@ -27,7 +27,7 @@ PACKS = {
     },
     "blazium-games-player": {
         "display": "Blazium Games Player",
-        "description": "Play on Blazium Games: search, reviews, friends, and purchases inside a spending limit.",
+        "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
         "skills": [
             "blazium-games-get-started",
             "blazium-games-launcher",

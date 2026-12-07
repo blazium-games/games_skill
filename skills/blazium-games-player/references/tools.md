@@ -54,7 +54,9 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `get_game_details` | read | One listing: taxonomy, price, files with scan state and checksum, similar titles, links to its pages on other stores (`store_links`), ownership |
 | `install_build` | read | License and scan check, checksum, 5-minute download URL, and a `blazium://install/<uid>` hand-off. Uses the channel the human follows unless `channel` is given. Fails unless the file is clean |
 | `launch_game` | read | `blazium://game/<uid>` hand-off. The launcher remote is port 39220. `blazium://buy/<uid>` does not install. Chat is IRC on `irc.blazium.online:6697` |
-| `set_channel` | write | Join (`beta`) or leave (`stable`) a game's beta |
+| `set_channel` | write | Follow newer builds (`beta`) or go back to regular releases (`stable`). This is not an alpha or beta listing |
+| `apply_preview` | write | Join or apply for an alpha or beta listing. A preview seat lets you play. It is not ownership, a review waits until you own the game, and you can still buy |
+| `leave_preview` | write | Leave an alpha or beta listing and drop a preview seat. It does not remove a game you own |
 | `why_should_i_trust_this` | read | Developer, upload provenance, scan history, checksums, and cautions for the current files. Never claims a file is safe |
 | `recommend` | read | Listings of one `asset_type` (default `game`) for right now from `minutes`, `party_size`, `intent`, `like_uid`, and platform. Deterministic; every result has `reasons` citing listing fields. Pass the reasons on instead of inventing your own |
 | `why_this` | read | One game against the same inputs: score, reasons, cautions, and the `blockers` that keep it out of `recommend` |

@@ -28,7 +28,7 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 | Skill | Guide |
 |-------|--------|
 | `blazium-games-get-started` | [MCP](https://docs.blazium.games/docs/mcp), [OAuth](https://docs.blazium.games/docs/mcp/oauth), [Cursor plugin](https://docs.blazium.games/docs/cursor-plugin) |
-| `blazium-games-store-page` | [Listings](https://docs.blazium.games/docs/listings), [Content rules](https://docs.blazium.games/docs/content-rules), [Press kit](https://docs.blazium.games/docs/press-kit), [Images](https://docs.blazium.games/docs/graphical_assets_guidelines), [Selling](https://docs.blazium.games/docs/payments/selling) |
+| `blazium-games-store-page` | [Listings](https://docs.blazium.games/docs/listings), [Alpha and beta](https://docs.blazium.games/docs/storefront/alpha-beta), [Content rules](https://docs.blazium.games/docs/content-rules), [Press kit](https://docs.blazium.games/docs/press-kit), [Images](https://docs.blazium.games/docs/graphical_assets_guidelines), [Selling](https://docs.blazium.games/docs/payments/selling) |
 | `blazium-games-deploy` | [Deploy builds](https://docs.blazium.games/docs/deploy), [chauffeur CLI](https://docs.blazium.games/docs/cli) |
 | `blazium-games-crash-reporting` | [Crash reporting](https://docs.blazium.games/docs/crash-reporting) |
 | `blazium-games-debug-crash` | [Reading crashes](https://docs.blazium.games/docs/crash-reporting#reading-crashes) |
@@ -44,7 +44,7 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 | `blazium-games-web-sdk` | [Web SDK](https://docs.blazium.games/docs/web-sdk) |
 | `blazium-games-lobby-pack` | `chauffeur lobby publish`, [Scripted lobby scripting](https://docs.blazium.games/docs/scriptable/scripted-lobby-scripting), [examples](https://github.com/blazium-games/scripted_lobby_examples) |
 | `blazium-games-sapi` | `chauffeur sapi publish`, `get_sapi`, [Base scripts](https://docs.blazium.games/docs/scriptable/base-scripts), [examples](https://github.com/blazium-games/scripted_api_examples) |
-| `blazium-games-player` | [Player MCP](https://docs.blazium.games/docs/mcp/player) |
+| `blazium-games-player` | [Player MCP](https://docs.blazium.games/docs/mcp/player), [Alpha and beta](https://docs.blazium.games/docs/storefront/alpha-beta) |
 | `blazium-games-purchases` | [Agent purchases](https://docs.blazium.games/docs/payments/agent-purchases) |
 | `blazium-games-payments-402` | [HTTP 402 (MPP & x402)](https://docs.blazium.games/docs/payments/mpp-and-x402), [CLI payments](https://docs.blazium.games/docs/cli/payments) |
 

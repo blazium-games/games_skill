@@ -24,7 +24,7 @@ Agents buy only from the stored balance and only after telling the human the exa
 
 1. Call `get_account`. If `email_verified` is false, call `request_email_code`, ask the human for the code from their inbox, and call `verify_email`.
 2. Call `get_agent_policy`. `limit_mode` is `unset` (every purchase needs approval), `unlimited`, `monthly`, `yearly`, or `one_time`; `limit_cents` minus `spent_in_period_cents` is what you can spend without approval. Only the human changes it, at https://blazium.games/settings/mcp.
-3. Call `get_library` to see whether the game is already owned. If it is, skip to step 5 (Download).
+3. Call `get_library` to see whether the game is already owned. If it is, skip to step 5 (Download). A preview seat from an alpha or beta is not ownership, so `quote_purchase` and `purchase_game` still run.
 
 ## 2. Quote
 
