@@ -1,6 +1,6 @@
 ---
 name: blazium-games-deploy
-description: Ship game builds to Blazium Games from CI or the command line. Issues rotated deploy keys, registers a build and uploads its zipped files and Breakpad symbols with the chauffeur CLI (or the upload API), and wires the build_id into crash reporting. Use when the user wants to deploy, upload, publish a build, upload symbols or store images, or set up GitHub Actions or GitLab CI for Blazium Games.
+description: Ship game builds to Blazium Games from CI or the command line. Issues rotated deploy keys, registers a build and uploads its zipped files and Breakpad symbols with the chauffeur CLI (or the upload API), and wires the build_id into crash reporting. A web or phaser pack may name only Blazium hosts. chauffeur refuses an outside URL or a page that reads the play session before upload. The play session stays in the HttpOnly cookie. Use when the user wants to deploy, upload, publish a build, upload symbols or store images, or set up GitHub Actions or GitLab CI for Blazium Games.
 license: MIT
 ---
 
@@ -22,7 +22,7 @@ Register a build, upload its files, and keep the returned `build_id` for crash r
 - The game owner's email is verified. Uploads for an unverified owner fail with code `4096`. Check with `get_account` (`email_verified`); if needed, call `request_email_code`, ask the human for the code, and call `verify_email`. A game admin cannot verify for the owner
 - chauffeur: `npm install -g @blazium-games/cli`. The command is `chauffeur`. It is not BlaziumLauncher. The CDN zip is still valid at `https://cdn.blazium.online/tools/chauffeur/<platform>/latest/archive/default` where `<platform>` is `windows-amd64`, `linux-amd64`, `linux-arm64`, `darwin-arm64`, or `darwin-amd64`. The zip contains the `chauffeur` binary and a `VERSION` file
 
-A browser pack is `os=web` with `web_engine`, `web_version`, and `web_variant`. The play origin injects `blazium-sdk.js`. A Phaser pack is play-only: visitors and the launcher do not download it. See `blazium-games-web-sdk`.
+A browser pack is `os=web` and `arch=wasm32` with `web_engine`, `web_version`, and `web_variant`. A plain page is `web`, `"1"`, and `custom`. Phaser is `phaser`, the version you ship, and `browser`. Quote `web_version`. The play origin injects `blazium-sdk.js`. Leave that file out of the zip. A `web` or `phaser` pack may name only `https` and `wss` Blazium hosts. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Connect hosts do not apply to those packs. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session. A Phaser pack is play-only: visitors and the launcher do not download it. See `blazium-games-web-sdk`.
 
 ## 1. Read deploy info
 
@@ -146,7 +146,7 @@ Use this only when chauffeur can't run.
 | `4037` | Missing `file`, or a form that could not be read |
 | `4038` | Missing build identification on file upload |
 | `4039` | Build not found (register it first) |
-| `4041` | Invalid `checksum`, `os`, `arch`, or `channel`, or the file is not a `.zip` |
+| `4041` | Invalid `checksum`, `os`, `arch`, or `channel`, the file is not a `.zip`, the web engine is not published, the pack names a host outside Blazium, or a page reads the play session |
 | `4043` | Over 5 GB, or larger than the chunk's `Content-Range` (`413`) |
 | `4044` | Missing or invalid session headers, or a chunk that doesn't continue the session (resume from `current_size`) |
 | `4045` | Upload session not found or expired; open a new one |

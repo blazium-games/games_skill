@@ -1,6 +1,6 @@
 ---
 name: blazium-games-web-sdk
-description: window.Blazium on the Blazium play origin. A browser game does not use the launcher or ship blazium-sdk.js.
+description: window.Blazium on the Blazium play origin. A browser game does not use the launcher or ship blazium-sdk.js. A web or phaser pack may call only Blazium hosts. The play session stays in the HttpOnly cookie and the page cannot read it.
 license: MIT
 ---
 
@@ -10,7 +10,9 @@ license: MIT
 
 Call `godotCall` and `godotOnEvent`. `ads`, `commerce`, and `ugc` return `NOT_SUPPORTED`. Host calls return `NO_HOST` outside the frame, so a local preview keeps running.
 
-Upload the pack with chauffeur as `os=web` plus `web_engine`, `web_version`, and `web_variant`. Promote it to stable, turn the web player on, and open the play origin. A deploy-key upload does not create the stable pointer by itself.
+Upload the pack with chauffeur as `os=web` plus `web_engine`, `web_version`, and `web_variant`. A plain page is `web_engine: web`, `web_version: "1"`, `web_variant: custom`, `os: web`, and `arch: wasm32`. three.js is `three`. PixiJS is `pixi`. Promote it to stable, turn the web player on, and open the play origin. A deploy-key upload does not create the stable pointer by itself.
+
+Leave `blazium-sdk.js` out of the zip. A `web` or `phaser` pack may name only `https` and `wss` Blazium hosts. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Connect hosts do not apply to those packs. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session.
 
 Phaser wraps `window.Blazium` and is play-only. See `blazium-games-phaser` and https://github.com/blazium-games/games_phaser.
 
