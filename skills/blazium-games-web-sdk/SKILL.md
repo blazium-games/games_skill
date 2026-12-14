@@ -12,7 +12,7 @@ Call `godotCall` and `godotOnEvent`. `ads`, `commerce`, and `ugc` return `NOT_SU
 
 Upload the pack with chauffeur as `os=web` plus `web_engine`, `web_version`, and `web_variant`. A plain page is `web_engine: web`, `web_version: "1"`, `web_variant: custom`, `os: web`, and `arch: wasm32`. three.js is `three`. PixiJS is `pixi`. Promote it to stable, turn the web player on, and open the play origin. A deploy-key upload does not create the stable pointer by itself.
 
-Leave `blazium-sdk.js` out of the zip. A `web` or `phaser` pack may name only `https` and `wss` Blazium hosts. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Connect hosts do not apply to those packs. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session.
+Leave `blazium-sdk.js` out of the zip. A `web` or `phaser` pack may name only `https` and `wss` Blazium hosts. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Verified connect hosts, and staff services the game turns on, are allowed in these packs too. Free allows 1 host, Grow 5, and Scale 10. A staff service does not use a slot. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session.
 
 Phaser wraps `window.Blazium` and is play-only. See `blazium-games-phaser` and https://github.com/blazium-games/games_phaser.
 
