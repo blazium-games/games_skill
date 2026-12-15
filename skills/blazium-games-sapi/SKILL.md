@@ -6,7 +6,7 @@ license: MIT
 
 # Scripted API
 
-The Scripted API runs a game's own Luau logic at `https://sapi.blazium.online/v1/{game_uid}/{logic}`, so a game needs no server of its own for scores, rewards, inventory rules, season resets, or webhooks. Guide: https://docs.blazium.games/docs/scripted-api. Every function, header, error code, and limit: https://docs.blazium.games/docs/scripted-api-reference. Every `chauffeur sapi` command and flag: https://docs.blazium.games/docs/cli/reference/scripted-api.
+The Scripted API runs a game's own Luau logic at `https://sapi.blazium.online/v1/{game_uid}/{logic}`, so a game needs no server of its own for scores, rewards, inventory rules, season resets, or webhooks. The Blazium Engine dock can preview the pack in a local sandbox, then publish with `chauffeur` and a deploy key. Preview does not run the pack for players. Guide: https://docs.blazium.games/docs/scripted-api. Every function, header, error code, and limit: https://docs.blazium.games/docs/scripted-api-reference. Every `chauffeur sapi` command and flag: https://docs.blazium.games/docs/cli/reference/scripted-api.
 
 ## Before you start
 
@@ -47,7 +47,7 @@ return {
 Ten ready-made features (`hub`, `daily`, `wheel`, `chests`, `quests`, `leaderboards`, `competitions`, `economy`, `lives`, `meta`) answer sub-paths such as `POST /v1/{game_uid}/daily/claim`; the sub-path is `req.action`. A feature runs only after the game owner turns it on from the website. Adding files to a pack turns nothing on.
 
 - `get_sapi_features` lists what is on, what each needs and which are sensitive. `get_sapi_feature_history` shows who changed it.
-- `enable_sapi_feature` changes nothing: give the owner the link it returns. Never ask for the owner's password or try to work around it. A deploy key and an MCP key can turn a feature off (`disable_sapi_feature`, with `cascade` for features that need it), never on.
+- `enable_sapi_feature` turns a feature on for a game the person owns: run `manage_sapi_features` first if the game still runs every feature, pass `with_dependencies` when the feature needs others, and for a sensitive feature call `approve_request` on the `approval_required` answer, then retry with the same `idempotency_key`. Do this only when the person asked for it. Never ask for the owner's password. A deploy key can turn a feature off (`disable_sapi_feature`, with `cascade` for features that need it), never on.
 - A call to a feature that is off answers `403` `feature_disabled` (`4323`) before any script runs. Treat it as "ask the owner", not as a bug in the script.
 - From the terminal, `chauffeur sapi features` lists the same state, `chauffeur sapi feature status` and `chauffeur sapi feature history` show who changed it, `chauffeur sapi feature disable <feature> [--cascade]` turns one off, and `chauffeur sapi feature enable <feature>` only prints what to ask the owner.
 - To edit a live pack, `get_sapi_pack_files` and `get_sapi_file` read it, `chauffeur sapi pull --dir sapi` downloads it, then test and publish again.

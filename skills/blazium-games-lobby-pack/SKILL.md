@@ -6,6 +6,8 @@ license: MIT
 
 # Lobby packs
 
+The Blazium Engine dock can preview a lobby pack in a local sandbox, then publish with `chauffeur lobby publish --type scripted`. Preview does not run the pack for players.
+
 `chauffeur lobby set` turns the lobby on, chooses `relay` or `scripted`, and switches TURN. Pass at least one of `--enabled`, `--type`, or `--ice`.
 
 `chauffeur lobby publish --dir <path>` packs `.lua` and `.luau` files plus an optional `blazium.json` (up to 16 KiB) into an uncompressed ZIP, refuses any other script language or file type, and uploads through the uploader. `chauffeur lobby list` and `chauffeur lobby status` show the stored packs and the checksum the next lobby loads. The game editor Scripted lobby tab shows the same history. The page does not upload the pack.

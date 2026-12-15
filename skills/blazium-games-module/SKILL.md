@@ -6,7 +6,9 @@ license: MIT
 
 # Blazium Games module
 
-Blazium games call the engine module. Official DLL auth stays in the launcher pipe. The other auth is the private login websocket at `wss://login.blazium.online/api/v1/connect` (`getid`, `getlogin`, JWT, then the socket closes). Lobby create and join, and ICE fetch, run only after that token exists.
+This skill is the private launcher host, class `Blazium`. A public Blazium Engine game uses the `BlaziumGames` singleton instead, and it loads the SDK library. The Godot addon node is a third object and does not load that library.
+
+Blazium games that ship inside the launcher call the private host. Official DLL auth stays in the launcher pipe. The other auth is the private login websocket at `wss://login.blazium.online/api/v1/connect` (`getid`, `getlogin`, JWT, then the socket closes). Lobby create and join, and ICE fetch, run only after that token exists.
 
 Inside a Discord activity, the module sends API, login, and lobby traffic through `{applicationId}.discordsays.com`. Unity and Unreal do not.
 
