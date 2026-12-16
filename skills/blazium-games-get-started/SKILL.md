@@ -22,7 +22,7 @@ Use these instead of browsing the website. Signed-in pages do not have facts the
 - One project's public facts: `https://<username>.blazium.games/<vanity_name>/llms.txt`
 - Developer server card: https://mcp.blazium.games/developer/server-card
 - Player server card: https://mcp.blazium.games/player/server-card
-- AI Catalog listing both: https://mcp.blazium.games/.well-known/ai-catalog.json (the older `/.well-known/mcp/server-card.json` cards are removed in 1.31.0)
+- AI Catalog listing both: https://mcp.blazium.games/.well-known/ai-catalog.json (the older `/.well-known/mcp/server-card.json` cards are still served at 1.32.1)
 - Which files exist, and which do not: https://docs.blazium.games/docs/discovery
 
 ## Invoke This Skill When

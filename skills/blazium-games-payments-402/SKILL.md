@@ -16,7 +16,7 @@ Blazium Games supports HTTP `402 Payment Required` on wallet top-ups, direct sto
 | **x402 V2** | `PAYMENT-REQUIRED` | `PAYMENT-SIGNATURE` | Solana USDC, Base USDC |
 
 - **Wallet top-up (`$5`–`$500`, +1.5% fee):** use `create_mpp_top_up` + `pay_with_mpp`, or `create_x402_top_up` + `pay_with_x402` on `blazium-games-player`, or `chauffeur wallet top-up --amount-cents ... --method mpp --pay`.
-- **Direct HTTP 402 checkout:** `purchase_game`, `donate_to_game`, `buy_post`, and `pledge` accept `method: "mpp" | "x402"`, or use `chauffeur pay <url> --max-cents ...` (with `--dry-run` to quote first).
+- **Direct HTTP 402 checkout:** `purchase_game`, `donate_to_game`, and `buy_post` accept `method: "mpp" | "x402"`. `pledge` is wallet or card. Or use `chauffeur pay <url> --max-cents ...` (with `--dry-run` to quote first).
 - **Solana Payment Channels:** open once (`open_payment_channel` or `chauffeur channels open --deposit-cents ... --scope sapi --game-uid <uid> --tx <sig>`), issue monotonic 50-byte Ed25519 vouchers (`submit_channel_voucher` / `chauffeur channels voucher`), and settle/refund unspent USDC (`close_payment_channel` / `chauffeur channels close`).
 
 ## 2. Metered Scripted API Endpoints (`games_sapi`)
