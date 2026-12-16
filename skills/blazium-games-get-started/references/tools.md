@@ -72,7 +72,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_bug_log` | `uid`, `bug_uid`, `offset` | | One log page. Follow `next_offset` |
 | `update_bug_ticket` | `uid`, `bug_uid`, `status` (`open`, `fixed`, `unidentified`, `closed`) | `mcp:bugs.write` | Set status. Closed stays silent in the game |
 | `get_bug_reporter` / `set_bug_reporter` | `uid`, and for set: `enabled`, `daily_cap`, `webhooks`, `refresh_signing_key` | `mcp:bugs.read` / `mcp:bugs.write` | Per-game in-game reporter. The signing key is unique to the game, is never returned by `get_bug_reporter`, and `refresh_signing_key` returns the new key only |
-| `get_review_reporter` | `uid` | `mcp:read` | New-review webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the sale, crash, or bug reporter key |
+| `get_review_reporter` | `uid` | `mcp:write` or `mcp:catalog.write` | New-review webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the sale, crash, or bug reporter key |
 | `set_review_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:catalog.write` | Turns new-review webhooks on, replaces up to five https URLs, or refreshes the signing key. An edit or a delete does not send |
 | `get_sale_reporter` | `uid` | `mcp:money` | Sale and refund webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the review, crash, or bug reporter key |
 | `set_sale_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:money` | Turns sale and refund webhooks on, replaces up to five https URLs, or refreshes the signing key |
@@ -80,7 +80,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `unlink_steam` | `uid`, `confirm` | `mcp:steam.manage` | Unlinks Steam. `confirm` only after the human agrees |
 | `rotate_steam_key` | `uid`, `confirm` | `mcp:steam.manage` | Replaces the Web API key. The new key is returned once |
 | `resync_steam` | `uid`, `confirm`, optional `groups`, `web_api_key` | `mcp:steam.manage` | Imports the chosen groups again |
-| `import_steam` | `app_id`, `web_api_key`, optional `uid`, `groups`, `enable_auth`, `ticket_secret`, `auto_license` | developer | Imports a Steam store page into a new draft or an existing listing. Price, press, and images are skipped unless named in `groups` |
+| `import_steam` | `app_id`, `web_api_key`, optional `uid`, `groups`, `enable_auth`, `ticket_secret`, `auto_license`, `on_behalf_of_user`, `agent_assumes_responsibility` | developer | Imports a Steam store page into a new draft or an existing listing. Price, press, and images are skipped unless named in `groups`. Both delegation flags are required |
 | `set_anonymous_downloads` | `uid`, `enabled`, `confirm_no_license` | `mcp:write` | Anonymous downloads, the full web build, and the web demo for signed-out visitors. Turning them on needs the human's confirm, and a free game |
 | `list_copyright_notices` | none | | Paid copyright (DMCA) notices about the account's content, with status and how many of its links each names |
 | `get_copyright_notice` | `uid` | | One notice: claimant, work, statements, the account's named links, staff messages, decision, and `reply_to`. Read only; the human replies by email with the reference in the subject |

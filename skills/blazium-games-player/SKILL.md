@@ -54,7 +54,7 @@ The player server acts for one player. It sees the account, wallet, and library,
 | Revoke a leaked chat token | `revoke_chat_token` with `confirm: true` when they ask |
 | Redeem a key or gift link | `redeem_key` with the code or link they gave you. `4084` means they already own it and the key is still unused |
 | Install a game they own or a free game | `why_should_i_trust_this` first. Pass its facts on, and do not call a file safe. Then `install_build` and give them the `blazium://install/<uid>` link. If it fails because the scan isn't clean, don't offer another way to download that file |
-| Follow newer builds | `set_channel` (`beta` or `stable`), then `install_build`. This switches builds. It does not join a listing |
+| Follow newer builds | `set_channel` (`stable`, `alpha`, or `beta`), then `install_build`. One call replaces the other follow. This switches builds. It does not join a listing |
 | Join or leave an alpha or beta listing | `apply_preview` joins or applies. `leave_preview` drops the seat. A preview seat is not ownership. A review waits until they own it, and they can still buy. Guide: https://docs.blazium.games/docs/storefront/alpha-beta |
 | Play a game | `launch_game`, then give them the `blazium://game/<uid>` link. BlaziumLauncher runs on Windows and Linux and listens on port 39220. Hand over `blazium://` links. If they ask for the installer, use `blazium-games-launcher` and do not fetch the file yourself. `blazium://buy/<uid>` opens the store page and does not install. Game chat is IRC on `irc.blazium.online` port 6697 |
 | Download a game they own or a free game | Step 5 (Download) of [purchases](../blazium-games-purchases/SKILL.md) |
