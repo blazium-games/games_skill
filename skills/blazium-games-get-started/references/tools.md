@@ -10,7 +10,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_game` | `uid` | | One game's settings and store page fields |
 | `get_lobby` | `uid` | | Lobby settings and published packs: enabled, relay or scripted, TURN, the active checksum, and pack history |
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
-| `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`) |
+| `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `status`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. A new page is `draft`, indexable unless `indexable` is `false`, and `status` defaults to `prototype`. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`). The response includes `next_step`, which points to `game_setup_walkthrough` |
 | `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. `preview_auto_join` lets people join without approval |
 | `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `next_before` is the next page |
 | `decide_preview_application` | `uid`, `user_uid`, `action` (`accept`, `decline`, `remove`, or `grant`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `grant` gives that person ownership and waits for the account owner |
@@ -99,7 +99,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `create_gift_link` | `uid`, `pool`, `note` | write | A single-use redeem link for one person, shown once |
 | `list_key_pools` | `uid` | | Pools with size, redeemed, unredeemed, and gift link counts |
 | `validate_listing` | `uid` | | Listing check (errors block going public), current taxonomy, and allowed values |
-| `game_setup_walkthrough` | `uid` | | Read-only setup steps, failing listing checks, field limits, and `next_tool`. It does not change the game and does not return secrets |
+| `game_setup_walkthrough` | `uid` | | Read-only setup steps, failing listing checks, field limits, `next_tool`, `developer_ready` and `developer_next_step`, and the release step (`promote_build`). It does not change the game and does not return secrets |
 | `update_game_taxonomy` | `uid`, `genres`, `tags`, `tone`, `inputs`, `content_warnings`, `engines`, `session_bucket`, `net`, `players_min`, `players_max`, `authorship`, `authorship_credit`, `ai_uses` | write | Set the taxonomy, the made-with label (`human`, `human_agent`, `agent_heavy`, empty clears; credit up to 120 characters), and the generative AI disclosure (`art`, `audio`, `code`, `text`, `voice`, `runtime`; empty list means none); only passed fields change |
 | `set_similar_games` | `uid`, `games` | write | Replace the similar titles (up to 10) |
 | `set_media` | `uid`, `kind` (`cover`, `thumbnail`, `gallery`) | write | Returns the `chauffeur media` commands and image limits (PNG, JPEG, GIF, WebP, sniffed from the file). Wide images need width/height between 1.70 and 1.85. Thumbnail 1280x720 recommended, 960x540 to 1920x1080, 5 MB. Cover 1024x576 recommended, 1024x576 to 2048x1152, 8 MB. Screenshot 1920x1080 recommended, 1280x720 to 2048x1152, 10 MB. Avatar 256x256 to 512x512, square (0.95 to 1.05), 2 MB, on the account settings page. MCP never uploads images |
@@ -293,7 +293,7 @@ Tool errors come back as `API <status>: <body>`. Common bodies:
 | `4155` | Invalid edition |
 | `4156` | The game already has 8 editions |
 | `4164` | The price comes from the editions; change them with `upsert_sku` |
-| `4105` | Developer mode is off; the human turns it on at blazium.games/settings |
+| `4105` | Developer mode is off. The error lists `mcp_next_steps`: accept `developer-terms` with `accept_agreement` and call `enable_developer_mode` when the person delegated the account. Otherwise the human turns it on at blazium.games/settings |
 | `4233` | Invalid parent |
 | `4234` | Invalid mod settings |
 | `4235` | Invalid press kit |

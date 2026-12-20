@@ -42,7 +42,9 @@ Ask the user to confirm and to name where the new access token and secret will b
 
 Call the matching tool with an `idempotency_key` you make up (for example `rotate-deploy-<uid>-<date>`). Over MCP the first call returns HTTP 202 with `approval_required: true` (code `4214`), `email_sent`, and an `approval` object. Pass `approval.uid` as `approval_id`, and give the human `approval.confirm_url`; the account owner also gets an email with the link and a 6-digit code. Ask the human to approve, then either call `confirm_approval` with the code they read to you or poll `get_approval` until `approved`. A project-bound token can't call either (`4030`), so wait for the human to say they approved from the email. Call the rotation tool again with the same `idempotency_key`. Each approval works once. If the human denies it you get `4215`; stop.
 
-The secret is returned once. Tell the user to store it (CI secret, password manager, or a gitignored `.env`) and then stop repeating it.
+When you act for the account owner (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), you can approve the rotation in band instead of waiting for the emailed link. Call `approve_request` with `approval_id` set to the response's `approval_uid`, then retry the rotation with the same `idempotency_key`. The response's `expires_in_seconds` shows how long the approval lasts. Approve only the rotation the person asked for.
+
+The secret is returned once. Tell the user to store it in a CI secret store, a password manager, their shell environment, or a gitignored `.env` file, then stop repeating it. Never write it to a temp file, a log, or a committed file.
 
 ## 4. Update consumers
 

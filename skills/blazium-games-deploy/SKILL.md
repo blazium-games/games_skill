@@ -20,6 +20,7 @@ Register a build, upload its files, and keep the returned `build_id` for crash r
 - The `blazium-games` MCP server is connected with write access (see `blazium-games-get-started`)
 - A store page exists. If not, run `blazium-games-store-page` first
 - The game owner's email is verified. Uploads for an unverified owner fail with code `4096`. Check with `get_account` (`email_verified`); if needed, call `request_email_code`, ask the human for the code, and call `verify_email`. A game admin cannot verify for the owner
+- Run `game_setup_walkthrough` before you build or upload. It lists the failing listing checks (cover, thumbnail, at least four screenshots, a 50-character tagline and description, taxonomy), the image limits, and `developer_ready`. Fix those first, because a page only goes public after `validate_listing` has no errors, and an upload does not fix a listing
 - chauffeur: `npm install -g @blazium-games/cli`. The command is `chauffeur`. It is not BlaziumLauncher. The CDN zip is still valid at `https://cdn.blazium.online/tools/chauffeur/<platform>/latest/archive/default` where `<platform>` is `windows-amd64`, `linux-amd64`, `linux-arm64`, `darwin-arm64`, or `darwin-amd64`. The zip contains the `chauffeur` binary and a `VERSION` file
 
 A browser pack is `os=web` and `arch=wasm32` with `web_engine`, `web_version`, and `web_variant`. A plain page is `web`, `"1"`, and `custom`. Phaser is `phaser`, the version you ship, and `browser`. Quote `web_version`. The play origin injects `blazium-sdk.js`. Leave that file out of the zip. A `web` or `phaser` pack may name `https` and `wss` on `blazium.games` or `blazium.online`, that game's verified and grandfathered connect hosts, the staff services it turned on, and the fixed `http://www.w3.org` namespace strings. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. A URL that exists only inside a JavaScript, CSS, or HTML comment is not that refusal. A scanned text file may be up to 4 MiB. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Free is 1 host, Grow is 5, and Scale is 10. A staff service does not use a slot. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session. A Phaser pack is play-only: visitors and the launcher do not download it. See `blazium-games-web-sdk`.
@@ -41,15 +42,19 @@ Call `get_deploy_info` with the game's `uid` or vanity name. get_deploy_info lis
 
 If the user already has an access token and secret stored in CI, skip this step.
 
-Issuing a key needs developer mode on the account; `4105` means the human must turn it on at https://blazium.games/settings first.
+Issuing a key needs developer mode on the account. `get_account` shows `developer`. If it is false and the person delegated their account, call `accept_agreement` with slug `developer-terms` (from `list_agreements`), then `enable_developer_mode`. Otherwise `4105` means the human turns it on at https://blazium.games/settings.
 
-Otherwise **warn first**: Creating a new deploy key replaces the previous one. Uploads that used the old key stop working. After the user confirms, call `request_deploy_key` with the `uid`. It returns both values once, after the project owner approves. The access token is `BLAZIUM_ACCESS_TOKEN`, sent as `X-Access-Token`. It can be copied later from the Deploy keys tab. The secret is `BLAZIUM_SECRET_KEY`, sent as `X-Secret-Key`. It cannot be shown again.
+Otherwise **warn first**: Creating a new deploy key replaces the previous one. Uploads that used the old key stop working. After the user confirms, call `request_deploy_key` with the `uid`, right before the upload rather than early in the session. It returns both values once, after the project owner approves.
 
-Tell the user to store the access token and the secret as CI values (for example GitHub Actions secrets named `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY`) or in their shell environment. Do not write them into files that are committed. Do not repeat them after they are stored, and don't pass the secret with `--secret` (other processes can see it).
+The request waits for approval, and the approval expires after 30 minutes. When you act for the person (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), approve it in band: call `approve_request` with the `approval_id` from the response's `approval_uid` (the response's `next_step` has the exact call), then retry `request_deploy_key` with the same `idempotency_key`. `expires_in_seconds` says how long you have. Approve only what the person asked for. The access token is `BLAZIUM_ACCESS_TOKEN`, sent as `X-Access-Token`. It can be copied later from the Deploy keys tab. The secret is `BLAZIUM_SECRET_KEY`, sent as `X-Secret-Key`. It cannot be shown again.
+
+Tell the user to store the access token and the secret as CI values (for example GitHub Actions secrets named `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY`) or in their shell environment. Keep both values in a CI secret store, a password manager, your shell environment, or a gitignored `.env` file. Never write them to a temp file, a log, or a committed file. Do not repeat them after they are stored, and don't pass the secret with `--secret` (other processes can see it).
 
 ## 3a. Upload with chauffeur (recommended)
 
 chauffeur reads `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY` from the environment (or `--access` and `--secret-stdin`). `chauffeur info` confirms which game the key belongs to.
+
+`chauffeur addfiles` is the one upload step. It creates the build record when none exists, so `chauffeur build` is only needed first when you want the build's changelog or video. If you run it first, give `addfiles` the same `version`, `os`, `arch`, and `channel`. Otherwise the upload creates a second build and the first one stays empty. `chauffeur build` prints that reminder. A build on the `stable` channel stays private until `promote_build` (or the website) points the stable channel at it, so an upload alone does not make it live.
 
 1. Generate `build.yml` once: `chauffeur genbuild --version 1.0.0`
 2. Optionally add changelog entries: `chauffeur addchangelog --title "..." --description "..."`. A new or changed changelog on a stable build emails the owner and accepted admins. The store page shows it, and a game pulls it from `GET /api/v1/games/{game_uid}/patch/notices` until the player acknowledges it.
@@ -113,6 +118,8 @@ Other chauffeur commands:
 | Patron tiers and posts (account token, not the deploy key) | `chauffeur patron status\|list\|tiers\|tier\|posts\|post` |
 | Published blog posts (no key) | `chauffeur blog`, `chauffeur blog show <slug>` |
 | Machine-readable output | Add `--json`; exit codes are 0 ok, 1 usage, 2 API error, 3 network |
+
+Store images have a size limit: 2048x1152 at most for the cover and screenshots, and 1920x1080 for the thumbnail. An image over the limit is rejected, and the error says to add `--fit`. `--fit` scales it down and keeps its aspect ratio, for example `chauffeur media cover art/cover-4k.png --fit`. It works on `chauffeur media cover`, `chauffeur media thumbnail` and `chauffeur media add`. Animated GIFs cannot be scaled, so export one frame as PNG.
 
 Errors print the API code with a hint. See https://docs.blazium.games/docs/cli/troubleshooting
 
