@@ -1,7 +1,7 @@
 {
   "name": "blazium-games-player",
   "version": "0.1.0",
-  "description": "Play on Blazium Games: search, reviews, friends, and purchases inside a spending limit.",
+  "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
   "author": {
     "name": "Blazium Games"
   },

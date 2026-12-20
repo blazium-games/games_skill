@@ -18,7 +18,7 @@ Create and edit the public page at `https://<username>.blazium.games/<vanity_nam
 ## Prerequisites
 
 - The `blazium-games` MCP server is connected with write access
-- Creating a page needs an account-level token (a project-bound token can only edit its own game) and developer mode on the account. `4105` means it's off: the human turns it on at https://blazium.games/settings and accepts the developer terms. Never turn it on for them
+- Creating a page needs an account-level token (a project-bound token can only edit its own game) and developer mode on the account. `4105` means it's off. `get_account` shows `developer`. When the person delegated their account, accept the developer terms with `accept_agreement` (slug `developer-terms`, from `list_agreements`) and then call `enable_developer_mode`. Otherwise the human turns it on at https://blazium.games/settings and accepts the developer terms
 - Going public, setting a price, and uploading need the owner's email verified. Check with `get_account`; if `email_verified` is false, call `request_email_code`, ask the human for the code from their inbox, then call `verify_email`. Updates that set `visibility` to `public` fail with code `4096` until then
 
 ## 1. Find or create
@@ -46,7 +46,8 @@ Call `create_game`:
 | `vanity_name` | URL slug, lowercase with dashes |
 | `parent` | Required for `tool`, `mod`, and `plugin` before they can go public: `{"game": "uid-or-vanity"}` for a listing on Blazium Games, or `{"external_name": "...", "external_url": "https://..."}` for a game that isn't. Ask the user which game it's for |
 | `adult` | `true` only if the user says it has sexual content or nudity. Adult pages are hidden from search, recommendations, and search engines, and need the player's opt-in |
-| `indexable` | `false` keeps the page out of search engines and AI crawlers. Default `true` |
+| `status` | Optional listing stage at create time: `release`, `development`, `prototype` (the default), `alpha`, `beta`, `onhold`, `archived` or `cancelled`. Not the release channel |
+| `indexable` | `false` keeps the page out of search engines and AI crawlers. Default `true`. A new page is indexable from the start, but it stays `draft` until the listing check passes and the owner makes it public |
 
 Keep the returned `uid`.
 
@@ -68,7 +69,7 @@ A page can't go public until the listing check passes (`4225` otherwise).
 
 1. Call `game_setup_walkthrough` first and follow `next_tool`. It returns the failing checks, the limits, and does not change the page. Call `validate_listing`. It returns `errors`, `warnings`, and the allowed values.
 2. Fix the taxonomy with `update_game_taxonomy`: at least 3 `tags`; for games and ROMs also `genres`, `session_bucket`, `players_min`/`players_max`, `net`, and `inputs`; for mods, plugins, and assets `engines`. A tagline and a description of at least 50 characters are errors. Only use values from the check's vocabulary (`4071` otherwise). Ask the user rather than guessing player counts, network mode, or content warnings. Ask whether to set `authorship` (`human`, `human_agent`, or `agent_heavy`) and an optional `authorship_credit`; never pick it for them. Ask which parts used generative AI and set `ai_uses` (`art`, `audio`, `code`, `text`, `voice`, `runtime`, or an empty list for none) from their answer. Tools, mods, and plugins also need a `parent`, and plugins an engine. A public page cannot be saved in a state that fails this check.
-3. Images: PNG, JPEG, GIF, or WebP, sniffed from the file bytes. Wide images need width/height between 1.70 and 1.85. Recommended, and the accepted range: thumbnail 1280x720 (960x540 to 1920x1080, 5 MB), cover 1024x576 (1024x576 to 2048x1152, 8 MB), screenshot 1920x1080 (1280x720 to 2048x1152, 10 MB). A public page needs a cover, a thumbnail, and 4 to 20 screenshots. Add at most 10 at a time. A game can change images 60 times an hour. The account avatar is uploaded on the settings page, not here. MCP never uploads images. Give the user the `chauffeur media` commands (`set_media` returns them), for example `chauffeur media cover art/cover.png` and `chauffeur media add shots/*.png`, run with the game's deploy key, or point them to the game's edit page on the website. See https://docs.blazium.games/docs/cli/media
+3. Images: PNG, JPEG, GIF, or WebP, sniffed from the file bytes. Wide images need width/height between 1.70 and 1.85. Recommended, and the accepted range: thumbnail 1280x720 (960x540 to 1920x1080, 5 MB), cover 1024x576 (1024x576 to 2048x1152, 8 MB), screenshot 1920x1080 (1280x720 to 2048x1152, 10 MB). A public page needs a cover, a thumbnail, and 4 to 20 screenshots. Add at most 10 at a time. A game can change images 60 times an hour. The account avatar is uploaded on the settings page, not here. MCP never uploads images. Give the user the `chauffeur media` commands (`set_media` returns them), for example `chauffeur media cover art/cover.png` and `chauffeur media add shots/*.png` (add `--fit` to scale an image down when it is over the size limit), run with the game's deploy key, or point them to the game's edit page on the website. See https://docs.blazium.games/docs/cli/media
 4. A clean build: ship one with `blazium-games-deploy`, then check `scan_status` until a file is `clean`. If a file is `infected` or `error`, tell the user; it was removed and must be rebuilt and uploaded again.
 5. Optionally `set_similar_games` with up to 10 public titles the user names.
 6. Call `validate_listing` again; when `ready` is true, set `visibility` to `public`.

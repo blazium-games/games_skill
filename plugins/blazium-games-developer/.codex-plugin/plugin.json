@@ -1,7 +1,7 @@
 {
   "name": "blazium-games-developer",
   "version": "0.1.0",
-  "description": "Publish on Blazium Games: store pages, builds, crashes, analytics, and keys.",
+  "description": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
   "author": {
     "name": "Blazium Games"
   },
@@ -15,8 +15,8 @@
   ],
   "interface": {
     "displayName": "Blazium Games Developer",
-    "shortDescription": "Publish on Blazium Games: store pages, builds, crashes, analytics, and keys.",
-    "longDescription": "Publish on Blazium Games: store pages, builds, crashes, analytics, and keys.",
+    "shortDescription": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
+    "longDescription": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
     "developerName": "Blazium Games",
     "category": "Developer Tools",
     "capabilities": [
@@ -26,7 +26,7 @@
     "websiteURL": "https://docs.blazium.games",
     "defaultPrompt": [
       "Use Blazium Games skills for the store at blazium.games.",
-      "Publish on Blazium Games: store pages, builds, crashes, analytics, and keys."
+      "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys."
     ]
   }
 }
