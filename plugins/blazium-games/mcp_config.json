@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "dev": {
+      "serverUrl": "https://mcp.blazium.games/developer"
+    },
+    "play": {
+      "serverUrl": "https://mcp.blazium.games/player"
+    }
+  }
+}

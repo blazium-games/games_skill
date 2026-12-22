@@ -1,6 +1,6 @@
 {
   "name": "blazium-games",
-  "version": "0.1.0",
+  "version": "0.1.57",
   "description": "Blazium Games developer and player skills, plus the developer and player MCP servers.",
   "author": {
     "name": "Blazium Games"
@@ -28,5 +28,7 @@
       "Use Blazium Games skills for the store at blazium.games.",
       "Blazium Games developer and player skills, plus the developer and player MCP servers."
     ]
-  }
+  },
+  "skills": "./skills/",
+  "mcpServers": "./mcp-client.json"
 }

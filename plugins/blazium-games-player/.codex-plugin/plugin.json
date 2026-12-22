@@ -1,6 +1,6 @@
 {
   "name": "blazium-games-player",
-  "version": "0.1.0",
+  "version": "0.1.57",
   "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
   "author": {
     "name": "Blazium Games"
@@ -28,5 +28,6 @@
       "Use Blazium Games skills for the store at blazium.games.",
       "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit."
     ]
-  }
+  },
+  "skills": "./skills/"
 }

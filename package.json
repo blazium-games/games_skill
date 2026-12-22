@@ -1,6 +1,6 @@
 {
   "name": "@blazium-games/skills",
-  "version": "0.0.0",
+  "version": "0.1.57",
   "description": "Agent skills for the Blazium Games platform.",
   "repository": "https://github.com/blazium-games/games_skill",
   "license": "MIT",

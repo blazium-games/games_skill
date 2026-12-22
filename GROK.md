@@ -1,29 +1,23 @@
-# Grok host — Blazium Games skills
+# Blazium Games skills in Grok
 
-How Grok should load these skills. Same files as Claude, Cursor, and Codex. No invented marketplace schema.
-
-These skills are for the game publishing platform at [blazium.games](https://blazium.games). They are not the Blazium engine skills.
-
-Read [SKILL_TREE.md](SKILL_TREE.md) for which skill to use. The guide is [docs.blazium.games](https://docs.blazium.games), and the short map is [llms.txt](https://docs.blazium.games/llms.txt). Do not invent platform behavior that those pages do not describe.
+Choose the full platform pack for developer and player connections. The smaller role packs install skills only. This project covers the [Blazium Games platform](https://blazium.games). For editor automation, use [Blazium Engine skills](https://github.com/blazium-games/blazium-skills).
 
 ## Install
 
-Grok routes on each skill's YAML `description`. It reads `SKILL.md` from a skills directory. Grok also auto-reads Claude Code marketplaces, plugins, and skills, so `.claude-plugin/marketplace.json` works when that plugin layout is present. A symlink into `./.grok/skills/` or `~/.grok/skills/` is the explicit path when you are not loading the Claude plugin.
+Grok can register a local checkout or GitHub repository. Start with the marketplace and list its packages.
 
-From a clone of this repo:
-
-```bash
-python scripts/sync_packs.py
-python scripts/validate_packs.py
+```sh
+grok plugin marketplace add blazium-games/games_skill
+grok plugin marketplace list
 ```
 
-| Method | What to do |
-|--------|------------|
-| Project skills | Symlink or copy `skills/<name>/` into the workspace skills root Grok already lists |
-| User skills | Symlink `skills/` into `~/.grok/skills/` |
-| Claude plugin | Leave `.claude-plugin/marketplace.json` in place. Grok reads it automatically |
+To install the portable full pack directly, run this command from a checkout.
 
-Do not invent `.grok-plugin/marketplace.json`. If a future Grok marketplace lands, register the existing Claude catalog paths. Do not fork the skill bodies.
+```sh
+grok plugin install ./plugins/blazium-games
+```
+
+Review the plugin before enabling it. Follow the OAuth sign-in in Grok for the developer or player server. Read [account and permission setup](https://docs.blazium.games/docs/mcp) before granting access.
 
 ## Plugins
 

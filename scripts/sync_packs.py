@@ -1,6 +1,8 @@
-"""Link each pack's skills into plugins/<pack>/skills for Cursor and Codex zips."""
+"""Build installable marketplace directories and versioned release archives."""
 
 import json
+import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -9,7 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from packs import PACKS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0"
+# A release build passes its exact npm version in VER.
+VERSION = os.environ.get("VER", json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"])
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION):
+    raise ValueError("Invalid plugin release version")
+SCHEMA = "https://agent-plugins.org/schemas/1.1.0/"
+SERVERS = {
+    "blazium-games": {"type": "http", "url": "https://mcp.blazium.games/developer"},
+    "blazium-games-player": {"type": "http", "url": "https://mcp.blazium.games/player"},
+}
+PORTABLE_MCP = {
+    "$schema": SCHEMA + "mcp.schema.json",
+    # Antigravity prefixes tool names with both identifiers. Keep the portable names short.
+    "mcpServers": {name: {"type": "streamable-http", "url": server["url"]}
+                   for name, server in zip(("dev", "play"), SERVERS.values(), strict=True)},
+}
+# The native config is the fallback while the portable reader is disabled in Antigravity.
+AGY_MCP = {"mcpServers": {key: {"serverUrl": value["url"]}
+                          for key, value in PORTABLE_MCP["mcpServers"].items()}}
 HOMEPAGE = "https://docs.blazium.games"
 REPOSITORY = "https://github.com/blazium-games/games_skill"
 CODEXIGNORE = """.env
@@ -33,7 +52,7 @@ def copy_tree(dest: Path, src: Path) -> None:
 
 def write_json(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
@@ -61,20 +80,58 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
         "license": "MIT",
         "keywords": ["blazium", "blazium-games", "skills"],
     }
-    write_json(plugin / "plugin.json", manifest)
-    write_json(plugin / ".codex-plugin" / "plugin.json", {**manifest, "interface": interface})
+    portable = {
+        "$schema": SCHEMA + "plugin.schema.json",
+        **manifest,
+        "displayName": pack["display"],
+        "extensions": {
+            "com.openai": {"interface": interface},
+            "games.blazium": {"logo": "assets/logo.png"},
+        },
+    }
+    write_json(plugin / "plugin.json", portable)
+    (plugin / "assets").mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "assets/logo.png", plugin / "assets/logo.png")
+    cursor = {**manifest, "displayName": pack["display"], "skills": "./skills/"}
+    codex = {**manifest, "interface": interface, "skills": "./skills/"}
+    if pack["mcp"]:
+        # The portable MCP schema uses streamable-http. These hosts read type: http.
+        write_json(plugin / "mcp.json", PORTABLE_MCP)
+        write_json(plugin / "mcp-client.json", {"mcpServers": SERVERS})
+        cursor["mcpServers"] = codex["mcpServers"] = "./mcp-client.json"
+        write_json(plugin / "mcp_config.json", AGY_MCP)
+    if name == "blazium-games":
+        write_json(ROOT / "plugin.json", portable)
+        write_json(ROOT / "mcp.json", PORTABLE_MCP)
+        write_json(ROOT / "mcp_config.json", AGY_MCP)
+    write_json(plugin / ".cursor-plugin" / "plugin.json", cursor)
+    write_json(plugin / ".codex-plugin" / "plugin.json", codex)
     (plugin / "README.md").write_text(
         f"# {pack['display']}\n\n{desc}\n\n"
         f"Install this pack from the [games_skill]({REPOSITORY}) marketplace.\n",
-        encoding="utf-8",
+        encoding="utf-8", newline="\n",
     )
     shutil.copyfile(ROOT / "SECURITY.md", plugin / "SECURITY.md")
     shutil.copyfile(ROOT / "LICENSE", plugin / "LICENSE")
-    (plugin / ".codexignore").write_text(CODEXIGNORE, encoding="utf-8")
+    (plugin / ".codexignore").write_text(CODEXIGNORE, encoding="utf-8", newline="\n")
 
 
 def main() -> int:
+    claude = {
+        "name": "blazium-games-skills",
+        "owner": {"name": "Blazium Games"},
+        "metadata": {"description": "Skills for publishing and playing on Blazium Games."},
+        "plugins": [],
+    }
     for name, pack in PACKS.items():
+        entry = {
+            "name": name, "source": "./", "version": VERSION,
+            "description": pack["description"], "strict": False,
+            "skills": ["./skills/" + skill for skill in pack["skills"]],
+        }
+        if pack["mcp"]:
+            entry["mcpServers"] = SERVERS
+        claude["plugins"].append(entry)
         plugin = ROOT / "plugins" / name
         write_pack_surface(plugin, name, pack)
         skills_dir = plugin / "skills"
@@ -87,8 +144,7 @@ def main() -> int:
                 print(f"missing {src / 'SKILL.md'}", file=sys.stderr)
                 return 1
             copy_tree(skills_dir / skill, src)
-        if pack["mcp"]:
-            copy_tree(plugin / "mcp.json", ROOT / "mcp.json")
+    write_json(ROOT / ".claude-plugin" / "marketplace.json", claude)
     print(f"copied {len(PACKS)} packs")
     return 0
 
