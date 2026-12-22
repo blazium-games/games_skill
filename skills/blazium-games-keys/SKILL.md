@@ -33,7 +33,7 @@ Blazium Games has two kinds of credentials:
 Rotation is immediate and destructive:
 
 - `request_mcp_key` invalidates **every** previous MCP API key on the account. Any client using an old key stops working. OAuth connections are not affected.
-- `request_deploy_key` replaces the previous key and returns both values once, after the project owner approves. The access token can be copied later from the Deploy keys tab. The secret cannot. Creating a new deploy key replaces the previous one. Uploads that used the old key stop working, and so does `chauffeur events tail` running with it.
+- `request_deploy_key` replaces the previous key and returns both values once, after the project owner approves. The owner has 6 hours to approve, and the retry has to follow within 6 hours of that. The access token can be copied later from the Deploy keys tab. The secret cannot. Creating a new deploy key replaces the previous one. Uploads that used the old key stop working, and so does `chauffeur events tail` running with it. A deploy key has no expiry date. It works until it is replaced or deleted, or the admin who created it leaves the project.
 - Event webhooks (`events/subscribe`) made with an old MCP key end at their next delivery; the receiver gets a `terminated` notice. Subscribe again with the new key.
 
 Ask the user to confirm and to name where the new access token and secret will be stored.
