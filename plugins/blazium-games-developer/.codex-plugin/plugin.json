@@ -1,6 +1,6 @@
 {
   "name": "blazium-games-developer",
-  "version": "0.1.0",
+  "version": "0.1.57",
   "description": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
   "author": {
     "name": "Blazium Games"
@@ -28,5 +28,6 @@
       "Use Blazium Games skills for the store at blazium.games.",
       "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys."
     ]
-  }
+  },
+  "skills": "./skills/"
 }

@@ -113,9 +113,11 @@ jobs:
             echo "refusing version: not MAJOR.MINOR.PATCH" >&2
             exit 1
           fi
+          python3 scripts/sync_packs.py
+          python3 scripts/validate_packs.py
           STAGE="blazium-games-skills-claude-${VER}"
           mkdir -p "${STAGE}"
-          cp -a skills .claude-plugin mcp.json README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
+          cp -a skills .claude-plugin README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
           zip -r "${STAGE}.zip" "${STAGE}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -134,14 +136,15 @@ jobs:
         env:
           VER: ${{ needs.resolve-version.outputs.simple_version }}
         run: |
-          python scripts/sync_packs.py
           if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "refusing version: not MAJOR.MINOR.PATCH" >&2
             exit 1
           fi
+          python3 scripts/sync_packs.py
+          python3 scripts/validate_packs.py
           STAGE="blazium-games-skills-cursor-${VER}"
           mkdir -p "${STAGE}"
-          cp -a plugins .cursor-plugin mcp.json README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
+          cp -a plugins .cursor-plugin README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
           zip -r "${STAGE}.zip" "${STAGE}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -160,22 +163,42 @@ jobs:
         env:
           VER: ${{ needs.resolve-version.outputs.simple_version }}
         run: |
-          python scripts/sync_packs.py
           if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "refusing version: not MAJOR.MINOR.PATCH" >&2
             exit 1
           fi
+          python3 scripts/sync_packs.py
+          python3 scripts/validate_packs.py
           STAGE="blazium-games-skills-codex-${VER}"
           mkdir -p "${STAGE}"
-          cp -a plugins .agents mcp.json README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
+          cp -a plugins .agents README.md SKILL_TREE.md LICENSE GROK.md "${STAGE}/"
           zip -r "${STAGE}.zip" "${STAGE}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: codex
           path: blazium-games-skills-codex-*.zip
 
+  pack-portable:
+    needs: [validate, resolve-version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Zip portable Agent Plugins bundle
+        env:
+          VER: ${{ needs.resolve-version.outputs.simple_version }}
+        run: |
+          set -euo pipefail
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          python3 scripts/sync_packs.py
+          python3 scripts/validate_packs.py
+          (cd plugins/blazium-games && zip -r "../../blazium-games-skills-portable-$VER.zip" plugin.json mcp.json mcp_config.json skills assets README.md LICENSE SECURITY.md)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portable
+          path: blazium-games-skills-portable-*.zip
+
   publish:
-    needs: [resolve-version, pack-claude, pack-cursor, pack-codex]
+    needs: [resolve-version, pack-claude, pack-cursor, pack-codex, pack-portable]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -193,6 +216,10 @@ jobs:
         with:
           name: codex
           path: dist/codex
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: portable
+          path: dist/portable
 
       - name: Require every pack and write skills.json
         env:
@@ -206,7 +233,7 @@ jobs:
           if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
               raise SystemExit("refusing version: not MAJOR.MINOR.PATCH")
           hosts = {}
-          for host in ("claude", "cursor", "codex"):
+          for host in ("claude", "cursor", "codex", "portable"):
               matches = list(Path("dist").joinpath(host).glob("*.zip"))
               if len(matches) != 1:
                   raise SystemExit(f"{host}: expected 1 zip, found {matches}")
@@ -251,6 +278,14 @@ jobs:
           space_region: ${{ secrets.DO_SPACE_REGION }}
           source: dist/codex
           out_dir: games-skills/${{ needs.resolve-version.outputs.simple_version }}
+      - uses: BetaHuhn/do-spaces-action@47f34d70b97cced8e8dbb50e2ecfaaf4381593a7 # v2
+        with:
+          access_key: ${{ secrets.DO_ACCESS_KEY }}
+          secret_key: ${{ secrets.DO_SECRET_KEY }}
+          space_name: ${{ secrets.DO_SPACE_NAME }}
+          space_region: ${{ secrets.DO_SPACE_REGION }}
+          source: dist/portable
+          out_dir: games-skills/${{ needs.resolve-version.outputs.simple_version }}
 
       - uses: BetaHuhn/do-spaces-action@47f34d70b97cced8e8dbb50e2ecfaaf4381593a7 # v2
         with:
@@ -294,7 +329,7 @@ jobs:
           set -euo pipefail
           TAG="v${VER}"
           mapfile -t FILES < <(find dist -type f -name '*.zip' | sort)
-          test "${#FILES[@]}" -eq 3
+          test "${#FILES[@]}" -eq 4
           NOTES="Blazium Games Skills ${VER}
 
           | Host | Zip |
@@ -302,6 +337,7 @@ jobs:
           | Claude | \`blazium-games-skills-claude-${VER}.zip\` |
           | Cursor | \`blazium-games-skills-cursor-${VER}.zip\` |
           | Codex | \`blazium-games-skills-codex-${VER}.zip\` |
+          | Agent Plugins | \`blazium-games-skills-portable-${VER}.zip\` |
 
           CDN: https://cdn.blazium.app/games-skills/skills.json
           npm: @blazium-games/skills

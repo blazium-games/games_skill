@@ -4,6 +4,21 @@ Agent skills for [Blazium Games](https://blazium.games), a game publishing platf
 
 ## Install
 
+Choose the full **Blazium Games** plugin for 20 skills and both hosted MCP servers. The developer and player packs provide only the skills for those roles. Follow the browser sign-in for the server you want to use. Keep keys out of plugin files.
+
+For Claude Code, run these commands in a terminal.
+
+```sh
+claude plugin marketplace add blazium-games/games_skill
+claude plugin install blazium-games@blazium-games-skills
+```
+
+Antigravity can install the portable plugin from a local checkout with `agy plugin install ./plugins/blazium-games`. The versioned release also contains an Agent Plugins archive. See the [connection guide](https://docs.blazium.games/docs/mcp) for account access, approvals and OAuth.
+
+The portable archive uses Agent Plugins 1.1.0. Its short server names are `dev` and `play`. A native Antigravity fallback exposes the same two servers on clients where the portable reader is disabled. The archive includes the square platform icon in `assets/logo.png`. Antigravity 1.6.2 displays a generic icon for the portable manifest. To stage a native package with a visible logo, run `python scripts/stage_antigravity.py` in a fresh checkout. This creates `dist/antigravity/` without uploading it.
+
+The npm package contains the skill files.
+
 ```bash
 npm install @blazium-games/skills
 ```
@@ -18,6 +33,10 @@ Cursor: add `blazium-games/games_skill` from **Cursor Settings > Plugins**, then
 - CLI: `npm install -g @blazium-games/cli` (`chauffeur`), guide at [docs.blazium.games/docs/cli](https://docs.blazium.games/docs/cli)
 - Launcher: download BlaziumLauncher for Windows and Linux at [blazium.games/app](https://blazium.games/app). The page shows the version from the launcher catalog. Guide: [desktop app](https://docs.blazium.games/docs/storefront/desktop-app)
 - Support: [blazium-games/support](https://github.com/blazium-games/support/issues). Status: [status.blazium.games](https://status.blazium.games)
+
+## Rebuild the plugins
+
+Edit the original skill under `skills/` or its pack in `scripts/packs.py`. Then run `python scripts/sync_packs.py` and `python scripts/validate_packs.py`. Commit the generated directories so a GitHub install has the same files as the release. Release archives use the resolved npm version. For a client check, run `python scripts/check_clients.py` with Claude Code and Antigravity installed. This uses disposable profiles and does not request account access.
 
 ## This repo
 

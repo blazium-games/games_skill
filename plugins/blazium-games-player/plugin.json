@@ -1,6 +1,7 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "blazium-games-player",
-  "version": "0.1.0",
+  "version": "0.1.57",
   "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
   "author": {
     "name": "Blazium Games"
@@ -12,5 +13,29 @@
     "blazium",
     "blazium-games",
     "skills"
-  ]
+  ],
+  "displayName": "Blazium Games Player",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Blazium Games Player",
+        "shortDescription": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
+        "longDescription": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
+        "developerName": "Blazium Games",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://docs.blazium.games",
+        "defaultPrompt": [
+          "Use Blazium Games skills for the store at blazium.games.",
+          "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit."
+        ]
+      }
+    },
+    "games.blazium": {
+      "logo": "assets/logo.png"
+    }
+  }
 }

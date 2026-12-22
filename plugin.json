@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "blazium-games",
+  "version": "0.1.57",
+  "description": "Blazium Games developer and player skills, plus the developer and player MCP servers.",
+  "author": {
+    "name": "Blazium Games"
+  },
+  "homepage": "https://docs.blazium.games",
+  "repository": "https://github.com/blazium-games/games_skill",
+  "license": "MIT",
+  "keywords": [
+    "blazium",
+    "blazium-games",
+    "skills"
+  ],
+  "displayName": "Blazium Games",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Blazium Games",
+        "shortDescription": "Blazium Games developer and player skills, plus the developer and player MCP servers.",
+        "longDescription": "Blazium Games developer and player skills, plus the developer and player MCP servers.",
+        "developerName": "Blazium Games",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://docs.blazium.games",
+        "defaultPrompt": [
+          "Use Blazium Games skills for the store at blazium.games.",
+          "Blazium Games developer and player skills, plus the developer and player MCP servers."
+        ]
+      }
+    },
+    "games.blazium": {
+      "logo": "assets/logo.png"
+    }
+  }
+}

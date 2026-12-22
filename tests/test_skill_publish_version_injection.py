@@ -349,26 +349,26 @@ class SkillPublishInjectionTests(unittest.TestCase):
             self.assertRegex(version, SEMVER)
 
     def test_pack_jobs_do_not_run_a_quote_breaking_version(self) -> None:
-        for job in ("pack-claude", "pack-cursor", "pack-codex"):
+        for job in ("pack-claude", "pack-cursor", "pack-codex", "pack-portable"):
             with self.subTest(job=job, payload="quote-break"):
                 self.assert_pack_rejects(job, quote_break(self.pack_body(job)))
 
     def test_pack_jobs_do_not_run_command_substitution(self) -> None:
-        for job in ("pack-claude", "pack-cursor", "pack-codex"):
+        for job in ("pack-claude", "pack-cursor", "pack-codex", "pack-portable"):
             with self.subTest(job=job, payload="command-substitution"):
                 marker = self.temp / f"{job}-command-marker"
                 payload = command_substitution(f"touch {marker}")
                 self.assert_pack_rejects(job, payload, marker=marker)
 
     def test_pack_jobs_do_not_run_a_single_quoted_break(self) -> None:
-        for job in ("pack-claude", "pack-cursor", "pack-codex"):
+        for job in ("pack-claude", "pack-cursor", "pack-codex", "pack-portable"):
             with self.subTest(job=job, payload="single-quote"):
                 marker = self.temp / f"{job}-single-marker"
                 payload = single_quote_break(f"touch {marker}")
                 self.assert_pack_rejects(job, payload, marker=marker)
 
     def test_published_archives_stay_free_of_action_output_commands(self) -> None:
-        jobs = ("pack-claude", "pack-cursor", "pack-codex")
+        jobs = ("pack-claude", "pack-cursor", "pack-codex", "pack-portable")
         globs = [self.workflow.artifact_glob(job) for job in jobs]
         marker = self.temp / "published-marker"
         # One version string is shared by every pack job. It writes every
@@ -424,6 +424,7 @@ class SkillPublishInjectionTests(unittest.TestCase):
             "pack-claude": "Zip Claude marketplace",
             "pack-cursor": "Zip Cursor plugins",
             "pack-codex": "Zip Codex plugins",
+            "pack-portable": "Zip portable Agent Plugins bundle",
         }
         return names[job]
 

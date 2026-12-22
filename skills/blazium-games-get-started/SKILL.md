@@ -1,6 +1,6 @@
 ---
 name: blazium-games-get-started
-description: Connect Cursor to Blazium Games and route to the right skill. Blazium Games is a game publishing platform, with an infrastructure focus. The developer server (mcp.blazium.games/developer) publishes pages, builds, crashes, analytics, and keys. The player server (mcp.blazium.games/player) finds, reviews, installs, and buys. Use when the user mentions Blazium Games for the first time, asks how to connect, or is unsure whether they want to play or publish.
+description: Connect an MCP client to Blazium Games and choose a publishing or player skill. Blazium Games is a game publishing platform, with an infrastructure focus. The developer server (mcp.blazium.games/developer) publishes pages, builds, crashes, analytics, and keys. The player server (mcp.blazium.games/player) finds, reviews, installs, and buys. Use when the user mentions Blazium Games for the first time, asks how to connect, or is unsure whether they want to play or publish.
 license: MIT
 ---
 
@@ -34,7 +34,7 @@ Use these instead of browsing the website. Signed-in pages do not have facts the
 ## Prerequisites
 
 - A Blazium Games account. Sign up at https://blazium.games/signup, or call `initialize` with no token and follow `setup_account` or `sign_in`. A new person uses `create_account`, then `confirm_account` with the email code. An existing person uses `login`, then `confirm_account` when a code is required. The connection becomes logged in only after sign-in succeeds. The first key is returned once. A later connection calls `elevate_session`. Do not set Authorization and do not call the server with Python. The developer server turns developer mode on. The player server leaves the account a player. A later confirm does not rotate a key that already exists.
-- The `blazium-games` MCP server enabled in Cursor (this plugin ships it in `mcp.json`)
+- Enable the developer or player MCP server in your client. The full `blazium-games` plugin includes both. The smaller packs only provide skills.
 
 ## 1. Connect
 
@@ -51,7 +51,7 @@ The plugin registers the server as:
 }
 ```
 
-On first use Cursor opens a browser for OAuth. On the consent page the user chooses:
+On first use, follow the sign-in link in your MCP client. The OAuth consent screen offers these choices.
 
 - **Account**: every game they own or admin, plus account tools such as `create_game` and `request_mcp_key`.
 - **A single project**: only that game. Account-only tools return `403` with code `4030`.
@@ -69,7 +69,7 @@ If OAuth is not possible (headless CI, remote agents), use an API key instead. S
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `401` / auth prompt loops | Token expired or revoked | Reconnect the server in Cursor Settings > MCP |
+| `401` / auth prompt loops | Token expired or revoked | Reconnect in your client’s MCP settings |
 | `403` code `4031` | Read-only token | Reconnect without "Read-only access" |
 | `403` code `4030` | Project-bound token calling an account-level tool or another game | Reconnect choosing "Account" |
 | `403` code `4073` | The preset doesn't cover this tool | Reconnect with a wider preset |

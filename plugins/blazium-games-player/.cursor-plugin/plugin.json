@@ -1,11 +1,9 @@
 {
   "name": "blazium-games-player",
-  "displayName": "Blazium Games Player",
-  "version": "0.1.0",
-  "description": "Play on Blazium Games: search, reviews, friends, and purchases inside a spending limit.",
+  "version": "0.1.57",
+  "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
   "author": {
-    "name": "Blazium Games",
-    "email": "support@blazium.games"
+    "name": "Blazium Games"
   },
   "homepage": "https://docs.blazium.games",
   "repository": "https://github.com/blazium-games/games_skill",
@@ -15,5 +13,6 @@
     "blazium-games",
     "skills"
   ],
+  "displayName": "Blazium Games Player",
   "skills": "./skills/"
 }

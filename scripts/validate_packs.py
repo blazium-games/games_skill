@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from packs import PACKS  # noqa: E402
+from sync_packs import AGY_MCP, PORTABLE_MCP, SCHEMA, SERVERS, VERSION  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,8 +27,64 @@ def front_matter(path: Path) -> dict:
     return data
 
 
+def validate_packages(errors):
+    def load(path):
+        if not path.is_file():
+            errors.append(f"missing {path.relative_to(ROOT)}")
+            return {}
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    catalog = load(ROOT / ".claude-plugin/marketplace.json")
+    claude = {entry["name"]: entry for entry in catalog.get("plugins", [])}
+    for name, pack in PACKS.items():
+        folder = ROOT / "plugins" / name
+        manifest = load(folder / "plugin.json")
+        if manifest.get("$schema") != SCHEMA + "plugin.schema.json":
+            errors.append(f"{name}: wrong plugin schema")
+        if "com.openai" not in manifest.get("extensions", {}):
+            errors.append(f"{name}: missing OpenAI metadata")
+        logo = folder / "assets/logo.png"
+        if not logo.is_file() or logo.read_bytes() != (ROOT / "assets/logo.png").read_bytes():
+            errors.append(f"{name}: missing or stale logo")
+        entry = claude.get(name, {})
+        expected = ["./skills/" + skill for skill in pack["skills"]]
+        if entry.get("skills") != expected:
+            errors.append(f"{name}: Claude skill list differs from packs.py")
+        if entry.get("mcpServers", {}) != (SERVERS if pack["mcp"] else {}):
+            errors.append(f"{name}: Claude MCP inventory differs")
+        cursor = load(folder / ".cursor-plugin/plugin.json")
+        codex = load(folder / ".codex-plugin/plugin.json")
+        for host, metadata in (("portable", manifest), ("Claude", entry), ("Cursor", cursor), ("Codex", codex)):
+            if metadata.get("version") != VERSION:
+                errors.append(f"{name}: {host} version differs from {VERSION}")
+        actual = {path.parent.name for path in (folder / "skills").glob("*/SKILL.md")}
+        if actual != set(pack["skills"]):
+            errors.append(f"{name}: installed skills differ from packs.py")
+        for skill in pack["skills"]:
+            src = ROOT / "skills" / skill
+            for item in src.rglob("*"):
+                if item.is_file():
+                    target = folder / "skills" / skill / item.relative_to(src)
+                    if not target.is_file() or target.read_bytes() != item.read_bytes():
+                        errors.append(f"{name}: stale copy of {item.relative_to(ROOT)}")
+        if pack["mcp"]:
+            if load(folder / "mcp.json") != PORTABLE_MCP or load(ROOT / "mcp.json") != PORTABLE_MCP:
+                errors.append(f"{name}: portable MCP schema or inventory differs")
+            if load(folder / "mcp_config.json") != AGY_MCP or load(ROOT / "mcp_config.json") != AGY_MCP:
+                errors.append(f"{name}: native Antigravity fallback differs")
+            if load(folder / "mcp-client.json") != {"mcpServers": SERVERS}:
+                errors.append(f"{name}: wrong HTTP server list")
+            if any(doc.get("mcpServers") != "./mcp-client.json" for doc in (cursor, codex)):
+                errors.append(f"{name}: missing client MCP config path")
+            if load(ROOT / "plugin.json") != manifest:
+                errors.append(f"{name}: portable root manifest differs")
+        elif any((folder / filename).exists() for filename in ("mcp.json", "mcp_config.json", "mcp-client.json")):
+            errors.append(f"{name}: unexpected MCP config in a skills-only pack")
+
+
 def main() -> int:
     errors = []
+    validate_packages(errors)
     declared = set()
     for name, pack in PACKS.items():
         for skill in pack["skills"]:

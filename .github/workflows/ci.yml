@@ -13,3 +13,18 @@ jobs:
           python-version: "3.12"
       - name: Validate skills and marketplace paths
         run: python scripts/validate_packs.py
+      - name: Verify committed installers match their sources
+        run: |
+          python scripts/sync_packs.py
+          git diff --exit-code
+      - name: Install pinned client CLIs
+        run: |
+          npm install --prefix "$RUNNER_TEMP/clients" @anthropic-ai/claude-code@2.1.348
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/agy.tar.gz" "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.2-5702762789470208/linux-x64/cli_linux_x64.tar.gz"
+          echo "97ce6d696c04f8cc871a92097c043e0f9d092298963a7ec2af8d9b5f72d83dc2b62ebb067fbf2ab8d4d06bbabb91408504dbfd24f93f557fd39d40088cdae971  $RUNNER_TEMP/agy.tar.gz" | sha512sum --check
+          tar -xzf "$RUNNER_TEMP/agy.tar.gz" -C "$RUNNER_TEMP/clients" antigravity
+          ln -s "$RUNNER_TEMP/clients/antigravity" "$RUNNER_TEMP/clients/agy"
+          echo "$RUNNER_TEMP/clients" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/clients/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install full pack with clean Claude Code and Antigravity profiles
+        run: python scripts/check_clients.py
