@@ -26,7 +26,9 @@ Wire a game to `POST https://api.blazium.online/api/v1/public/crashes` so crashe
    - `X-Build-Id`: the latest build's `build_id`
 2. If the user ships several platforms or channels, call `list_game_builds` and pick the `build_id` matching the exact version, OS, arch, and channel. Every combination is its own build.
 
-`X-Build-Id` is a build UID, never a version string. Crash ingest needs no secret, so these values are safe to ship inside the game.
+`X-Build-Id` is the build UID, or the `external_id` registered for that build. With an `external_id`, send the build's `os`, `arch` and `channel` too. Neither value is a secret, so both are safe to ship inside the game. Players do not sign in or enter a code.
+
+A dedicated server uses a server key instead. See section 2c.
 
 ## 2a. Blazium Engine games
 
@@ -58,24 +60,36 @@ In CI, write `build_id` into the project before exporting, so each exported bina
    X-Build-Id: <build_id>
    Content-Type: application/json
 
-   { "has_dump": true, "has_log": true, "app_name": "My Game", "app_version": "1.0.0",
+   { "id": "<random id for this crash>", "has_dump": true, "has_log": true,
+     "reads_upload_refusals": true, "app_name": "My Game", "app_version": "1.0.0",
      "engine_version": "4.8", "os": "windows", "arch": "x86_64",
      "user_message": "It froze on level 3", "anonymous": true, "metadata": {} }
    ```
 
    The response is `201` with `id` and an `uploads` object containing `dump` and/or `log` entries: `url`, `method` (`PUT`), `expires_at` (24 hours), `max_bytes` (64 MB), and `filename` (`dump.dmp` or `log.txt`).
 
-2. Upload each file to its `url` with `PUT`, sending the raw bytes (or a multipart `file` part). Each URL works once.
+2. Upload each file to its `url` with `PUT`, sending the raw bytes (or a multipart `file` part). Each URL works once. Keep each file until its upload finishes. To retry, send the same `id`: the answer is the first report, with an address for each file that has not arrived.
 
 | Error code | Meaning |
 |------------|---------|
 | `4001` | Invalid JSON body |
-| `4010` | Missing `X-App-Id` or `X-Build-Id` |
-| `4030` | Unknown app id, or a `build_id` that doesn't belong to that app. Use the `build_id` from `list_game_builds`, not a version string |
+| `4000` | Missing or oversized `X-App-Id` or `X-Build-Id` |
+| `4010` | The server key or ingest secret is not valid |
+| `4033` | Crash reporting is off for this project, or the server key may not send reports |
+| `4030` | Unknown app id, or a `build_id` that doesn't belong to that app. Use the `build_id` from `list_game_builds`, or a version registered as that build's `external_id` |
+| `4150` | The form carries a file. Send JSON, then upload each file |
 | `4130` | `metadata` has more than 64 keys (`413`) |
-| `4290` | The game hit its daily crash report limit (`429`); retry tomorrow |
+| `4290` | A limit was reached (`429`). Keep the report and retry later |
 
-Past the daily upload limit the report is still stored but `uploads` is empty.
+Past the daily file limit, a sender that sets `reads_upload_refusals` gets `uploads_refused: "daily_file_limit"` with the report stored. Keep the files and send the same `id` the next day.
+
+## 2c. A dedicated server
+
+1. Call `request_server_key` with `role` `game_server` and `scopes: ["reports"]`. The secret is returned once. Store it in the server's environment, never in a build that players download.
+2. Send the same crash body to `https://api.blazium.online/api/v1/server/crashes` with `X-Server-Key` and `X-Build-Id`. `/api/v1/server/events` and `/api/v1/server/bugs` work the same way.
+3. These reports have `origin` `server`. Filter with `list_game_crashes` and `origin`.
+
+Do not send `boot_ok` or `crash` launch events from a server. They describe a player's install. Register funnels for the server's own steps.
 
 ## 3. Standard events (always add these)
 
@@ -84,13 +98,13 @@ Every game should send the six standard events so its builds get a launch health
 | Event | When | Fields |
 |-------|------|--------|
 | `session_start` | Process started | |
-| `boot_ok` | First frame of the main menu or first scene | `device_uid` (required), `ms` since start (optional, 0 to 600000) |
+| `boot_ok` | First frame of the main menu or first scene | `install_id` (required), `ms` since start (optional, 0 to 600000) |
 | `first_input` | First key, click, touch or gamepad button | `ms` (optional, 0 to 600000) |
 | `session_end` | Normal close | `seconds` (required, whole number 0 to 86400) |
 | `quit` | The player chose Quit | |
-| `crash` | Crash reporter, or next launch after an unclean exit | `device_uid` (required) |
+| `crash` | Next launch after a confirmed native crash, with consent | `install_id` (required) |
 
-Send them to the events endpoint below with the same random per-install `device_uid` on every event (store it in `user://`). Clamp `ms` and `seconds` to their ranges: one invalid standard event refuses the whole request with `4158`.
+Send them to the events endpoint below with `"anonymous": true` and the same random `install_id` on every event: 16 random bytes as 32 lowercase hexadecimal characters, made after the player agrees and stored in `user://`. Clamp `ms` and `seconds` to their ranges: one invalid standard event refuses the whole request with `4158`.
 
 For Blazium and Godot, add an autoload (for example `res://autoload/blazium_events.gd`, registered in Project Settings > Autoload) that sends `session_start` in `_ready`, `boot_ok` after the first processed frame, `first_input` from `_input` once, and `session_end` on `NOTIFICATION_WM_CLOSE_REQUEST`, and exposes a `quit_game()` that sends `quit` and `session_end` before quitting. A complete script is in https://docs.blazium.games/docs/crash-reporting#standard-events. Use the same `app_id` and `build_id` as the crash reporter. For other engines, send the same events at the same moments.
 
@@ -112,14 +126,14 @@ Check with `list_build_symbols`. To get a build's symbols back (for a local `min
 
 ## 6. Verify
 
-1. Trigger a test crash (or send the JSON above with `curl`).
+1. Trigger a test crash or send the JSON above with `curl` and `"editor_test": true`, `"has_dump": false`, `"has_log": false`, which marks it as a setup test and notifies no one.
 2. Call `list_game_crashes` and confirm the new report and its `build_id`.
 3. Run the game once and check that the events arrive with `get_game_analytics`. `get_build_health` rates a build once enough devices have launched it.
 4. Hand off to `blazium-games-debug-crash` to read the crash.
 
 To hear about new crashes and bug reports without polling the lists, subscribe to `crash.created` (optionally for one `build_id`) and `bug.created` for the game with `events/poll`, `events/stream`, a webhook (`events/subscribe`), or the `watch_game_events` prompt. Crashes need `mcp:crash.read` and bug tickets `mcp:bugs.read`. Events carry ids only; read each with `get_crash` or `get_bug_ticket`. A terminal or CI job with the deploy key can run `chauffeur events tail --event crash.created` (or `bug.created`), then `chauffeur crashes pull <crash_id> --dir crashes` to save the dump, log and stack trace. `chauffeur crashes pull --since 24h --dir crashes` fetches the last day and keeps files it already has, so it suits a scheduled job. Dumps can hold player memory: keep them private.
 
-If nothing arrives, check that `X-Build-Id` belongs to this game (`get_game_build`) and that the endpoint is the `crash_ingest` URL from `get_deploy_info`.
+If nothing arrives, read the answer's error code, check that `X-Build-Id` belongs to this game (`get_game_build`) and that the endpoint is the `crash_ingest` URL from `get_deploy_info`.
 
 ## Docs
 

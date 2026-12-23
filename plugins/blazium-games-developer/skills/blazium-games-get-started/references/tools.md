@@ -24,7 +24,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `set_funnels` | `uid`, `funnels` | mcp:catalog.write | Replaces the funnel list |
 | `get_presence_writers` | `uid` | | Who may set the short presence status |
 | `set_presence_writers` | `uid`, `writers` | mcp:catalog.write | Replaces that list |
-| `list_server_keys` | `uid` | | Game server key prefixes and roles. No secrets |
+| `list_server_keys` | `uid` | | Game server key names, prefixes, roles, scopes and last use. No secrets |
 | `list_items` | `uid`, optional `cursor` | mcp:read | One page of item definitions. `next` is the following page |
 | `create_item` | `uid`, `itemdef_id`, `name` | mcp:catalog.write | Creates a definition. `unique` is only set here |
 | `update_item` | `uid`, `itemdef_id`, `name` | mcp:catalog.write | Edits a definition. `unique` cannot change |
@@ -37,12 +37,12 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_mint_key` | `uid`, `name` | mcp:keys.manage | Returns the 128-character secret once. It can mint, set stats, socket, unsocket, and use |
 | `rename_mint_key` | `uid`, `key_id`, `name` | mcp:keys.manage | Renames a live mint key |
 | `revoke_mint_key` | `uid`, `key_id` | mcp:keys.manage | Revokes a mint key |
-| `request_server_key` | `uid`, `role` | | Returns a game_server or private_server secret once |
+| `request_server_key` | `uid`, `role`, optional `name`, `scopes` (`game`, `reports`) | | Returns a game_server or private_server secret once. `reports` lets a server send crashes, events and bug reports |
 | `revoke_server_key` | `uid`, `key_id` | | Revokes one game server key |
 | `get_web_player` | `uid` | | Browser player settings, including the Discord application id, public key, and share links |
 | `set_web_player` | `uid` | `enabled`, `full_build_id`, `demo_build_id`, `width`, `height`, `fullscreen`, `mobile`, `click_to_play`, `hide_branding`, `start_fullscreen`, `embed_enabled`, `embed_domains`, `discord_enabled`, `application_id`, `public_key`, `share_build_id`, `share_enabled` | Choose the full build, an optional demo, the player size, branding, fullscreen launch, embed settings, and Discord activity hosting. `share_build_id` and `share_enabled` together turn one web build's unlisted link on or off. Hosting stays off unless `discord_enabled` is set, and it still requires the player to be on plus both values. Needs mcp:build.write |
 | `set_host_fetch` | `uid`, `build_id`, `enabled` | `rotate` | Turns on, turns off, or rotates the file URL a host uses to download one web build. TikTok, Douyin, WeChat, YouTube, Reddit, Newgrounds, CrazyGames, Poki, Meta, and GameDistribution can have one. Discord, Telegram, Steam, GOG, Epic, and itch do not. The player server does not return this URL |
-| `list_game_crashes` | `uid`, optional `group`, `build_id`, `since`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
+| `list_game_crashes` | `uid`, optional `group`, `build_id`, `origin`, `since`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
 | `get_crash` | `uid`, `crash_id` | | One crash with metadata, analysis, and stack availability |
 | `get_crash_stack` | `uid`, `crash_id`, optional `offset` | | One page (16 KiB at most) of a crash's stackwalk as text; follow `next_offset` |
 | `request_crash_download` | `uid`, `crash_id`, `kind` (`dump`, `log`, or `stack`; default `dump`) | | Private download URL valid for 1 hour |
@@ -66,7 +66,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_build_provenance` | `uid`, `file_uid` | | Uploader, deploy key reference, upload time, checksum, and scan history of a file |
 | `list_reviews` | `uid`, `unreplied`, `page` | | Player reviews with the summary (enjoyed, quality average and counts, would play with friends) |
 | `reply_to_review` | `uid`, `review_uid`, `text` | write | Public reply to a review; empty text removes it |
-| `list_bug_tickets` | `uid`, `status`, `page` | | 50 tickets a page. Follow `next_page`. `has_screenshot` and `has_log` mark files |
+| `list_bug_tickets` | `uid`, `status`, `origin`, `page` | | 50 tickets a page. Follow `next_page`. `has_screenshot` and `has_log` mark files |
 | `get_bug_ticket` | `uid`, `bug_uid` | | One ticket |
 | `request_bug_screenshot` | `uid`, `bug_uid` | | One-hour link, not the image |
 | `get_bug_log` | `uid`, `bug_uid`, `offset` | | One log page. Follow `next_offset` |
