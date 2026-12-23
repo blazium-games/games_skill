@@ -16,7 +16,7 @@ Agents buy only from the stored balance and only after telling the human the exa
 
 ## Prerequisites
 
-- The `blazium-games-player` MCP server (`https://mcp.blazium.games/player`) is connected with `player:buy` (the human ticked **Allow purchases**). See [player](../blazium-games-player/SKILL.md). Buying is only on that server; a developer token gets `4034`
+- The `blazium-games-player` MCP server (`https://mcp.blazium.games/player`) is connected with `player:buy` (the human ticked **Allow purchases**). See the `blazium-games-player` skill. Buying is only on that server; a developer token gets `4034`
 - The account email is verified
 - Optional: the human set a spending mode for this agent at https://blazium.games/settings/mcp (unlimited, monthly, yearly, or one-time limit). Without one, every purchase needs their approval
 
