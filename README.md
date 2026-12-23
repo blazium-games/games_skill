@@ -15,7 +15,7 @@ claude plugin install blazium-games@blazium-games-skills
 
 Antigravity can install the portable plugin from a local checkout with `agy plugin install ./plugins/blazium-games`. The versioned release also contains an Agent Plugins archive. See the [connection guide](https://docs.blazium.games/docs/mcp) for account access, approvals and OAuth.
 
-The portable archive uses Agent Plugins 1.1.0. Its short server names are `dev` and `play`. A native Antigravity fallback exposes the same two servers on clients where the portable reader is disabled. The archive includes the square platform icon in `assets/logo.png`. Antigravity 1.6.2 displays a generic icon for the portable manifest. To stage a native package with a visible logo, run `python scripts/stage_antigravity.py` in a fresh checkout. This creates `dist/antigravity/` without uploading it.
+The portable archive uses Agent Plugins 1.0.0, the version GitHub Copilot accepts. Its short server names are `dev` and `play`. A native Antigravity fallback exposes the same two servers on clients where the portable reader is disabled. The archive includes the square platform icon in `assets/logo.png`. Antigravity 1.6.2 displays a generic icon for the portable manifest. To stage a native package with a visible logo, run `python scripts/stage_antigravity.py` in a fresh checkout. This creates `dist/antigravity/` without uploading it.
 
 The npm package contains the skill files.
 
@@ -93,7 +93,8 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 
 The same skills are also served over MCP, so an agent connected to a server can read them without installing this repository: `skills/list` and `skills/get` (the Skills extension), and `skill://` resources for each file, with digests that match `/.well-known/agent-skills/index.json` on blazium.games. The player server serves get-started, the launcher, player and purchases; the developer server serves get-started and every other skill. See [Skills over MCP](https://docs.blazium.games/docs/mcp/skills). The servers are listed in the [AI Catalog](https://blazium.games/.well-known/ai-catalog.json) and described by their server cards at `https://mcp.blazium.games/developer/server-card` and `https://mcp.blazium.games/player/server-card`.
 
-- Claude Code reads `.claude-plugin/marketplace.json`.
+- Claude Code reads `.claude-plugin/marketplace.json`. The Claude plugin directory reads `.claude-plugin/plugin.json` in each folder under `plugins/`.
+- GitHub Copilot reads `plugin.json` and `mcp.json` in each folder under `plugins/`.
 - Cursor reads `.cursor-plugin/marketplace.json`.
 - Codex reads `.agents/plugins/marketplace.json`.
 - Grok reads the Claude marketplace and `./.grok/skills/`. See [GROK.md](GROK.md).

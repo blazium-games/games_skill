@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = os.environ.get("VER", json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"])
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION):
     raise ValueError("Invalid plugin release version")
-SCHEMA = "https://agent-plugins.org/schemas/1.1.0/"
+# Copilot accepts only the 1.0.0 schemas, which allow no other top-level field, displayName included.
+SCHEMA = "https://agent-plugins.org/schemas/1.0.0/"
 SERVERS = {
     "blazium-games": {"type": "http", "url": "https://mcp.blazium.games/developer"},
     "blazium-games-player": {"type": "http", "url": "https://mcp.blazium.games/player"},
@@ -83,7 +84,6 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
     portable = {
         "$schema": SCHEMA + "plugin.schema.json",
         **manifest,
-        "displayName": pack["display"],
         "extensions": {
             "com.openai": {"interface": interface},
             "games.blazium": {"logo": "assets/logo.png"},
@@ -93,6 +93,16 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
     (plugin / "assets").mkdir(exist_ok=True)
     shutil.copyfile(ROOT / "assets/logo.png", plugin / "assets/logo.png")
     cursor = {**manifest, "displayName": pack["display"], "skills": "./skills/"}
+    claude = {
+        **manifest,
+        "displayName": pack["display"],
+        "author": {"name": "Blazium Games", "url": "https://blazium.games"},
+        "icon": "./.claude-plugin/icon.png",
+        "documentationUrl": HOMEPAGE,
+        "supportUrl": "https://github.com/blazium-games/support/issues",
+        "privacyPolicyUrl": "https://blazium.games/privacy-policy",
+        "termsOfServiceUrl": "https://blazium.games/terms-of-service",
+    }
     codex = {**manifest, "interface": interface, "skills": "./skills/"}
     if pack["mcp"]:
         # The portable MCP schema uses streamable-http. These hosts read type: http.
@@ -100,15 +110,21 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
         write_json(plugin / "mcp-client.json", {"mcpServers": SERVERS})
         cursor["mcpServers"] = codex["mcpServers"] = "./mcp-client.json"
         write_json(plugin / "mcp_config.json", AGY_MCP)
+        claude["mcpServers"] = SERVERS
     if name == "blazium-games":
         write_json(ROOT / "plugin.json", portable)
         write_json(ROOT / "mcp.json", PORTABLE_MCP)
         write_json(ROOT / "mcp_config.json", AGY_MCP)
+    write_json(plugin / ".claude-plugin" / "plugin.json", claude)
+    shutil.copyfile(ROOT / "assets/logo.png", plugin / ".claude-plugin/icon.png")
     write_json(plugin / ".cursor-plugin" / "plugin.json", cursor)
     write_json(plugin / ".codex-plugin" / "plugin.json", codex)
     (plugin / "README.md").write_text(
-        f"# {pack['display']}\n\n{desc}\n\n"
-        f"Install this pack from the [games_skill]({REPOSITORY}) marketplace.\n",
+        f"# {pack['display']}\n\n{pack['readme']}\n"
+        "## Install and support\n\n"
+        f"In Claude Code, run `/plugin install {name} --marketplace blazium-games/games_skill`. "
+        f"For other clients, install this pack from the [games_skill]({REPOSITORY}) marketplace. "
+        "Get help from [Blazium Games support](https://github.com/blazium-games/support/issues).\n",
         encoding="utf-8", newline="\n",
     )
     shutil.copyfile(ROOT / "SECURITY.md", plugin / "SECURITY.md")

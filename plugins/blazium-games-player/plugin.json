@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "blazium-games-player",
   "version": "0.1.57",
   "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
@@ -14,7 +14,6 @@
     "blazium-games",
     "skills"
   ],
-  "displayName": "Blazium Games Player",
   "extensions": {
     "com.openai": {
       "interface": {

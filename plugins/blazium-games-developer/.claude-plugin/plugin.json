@@ -1,0 +1,23 @@
+{
+  "name": "blazium-games-developer",
+  "version": "0.1.57",
+  "description": "Publish on Blazium Games: store pages, alpha and beta seats, builds, crashes, analytics, and keys.",
+  "author": {
+    "name": "Blazium Games",
+    "url": "https://blazium.games"
+  },
+  "homepage": "https://docs.blazium.games",
+  "repository": "https://github.com/blazium-games/games_skill",
+  "license": "MIT",
+  "keywords": [
+    "blazium",
+    "blazium-games",
+    "skills"
+  ],
+  "displayName": "Blazium Games Developer",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://docs.blazium.games",
+  "supportUrl": "https://github.com/blazium-games/support/issues",
+  "privacyPolicyUrl": "https://blazium.games/privacy-policy",
+  "termsOfServiceUrl": "https://blazium.games/terms-of-service"
+}
