@@ -2,6 +2,8 @@
 
 Choose the full platform pack for developer and player connections. The smaller role packs install skills only. This project covers the [Blazium Games platform](https://blazium.games). For editor automation, use [Blazium Engine skills](https://github.com/blazium-games/blazium-skills).
 
+See [Grok setup](https://docs.blazium.games/docs/connectors#grok) for the two hosted endpoints and a read-only verification prompt. Grok Build uses TOML for local MCP configuration.
+
 ## Install
 
 Grok can register a local checkout or GitHub repository. Start with the marketplace and list its packages.
