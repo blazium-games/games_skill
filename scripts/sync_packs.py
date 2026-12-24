@@ -91,7 +91,9 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
     }
     write_json(plugin / "plugin.json", portable)
     (plugin / "assets").mkdir(exist_ok=True)
-    shutil.copyfile(ROOT / "assets/logo.png", plugin / "assets/logo.png")
+    # Agent Plugins clients look for icon.png. The manifest schema has no field for it.
+    for image in ("logo.png", "icon.png"):
+        shutil.copyfile(ROOT / "assets/logo.png", plugin / "assets" / image)
     cursor = {**manifest, "displayName": pack["display"], "skills": "./skills/"}
     codex = {**manifest, "interface": interface, "skills": "./skills/"}
     if pack["mcp"]:
@@ -102,6 +104,7 @@ def write_pack_surface(plugin: Path, name: str, pack: dict) -> None:
         write_json(plugin / "mcp_config.json", AGY_MCP)
     if name == "blazium-games":
         write_json(ROOT / "plugin.json", portable)
+        shutil.copyfile(ROOT / "assets/logo.png", ROOT / "assets/icon.png")
         write_json(ROOT / "mcp.json", PORTABLE_MCP)
         write_json(ROOT / "mcp_config.json", AGY_MCP)
     write_json(plugin / ".cursor-plugin" / "plugin.json", cursor)
