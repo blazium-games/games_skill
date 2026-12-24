@@ -43,9 +43,10 @@ def validate_packages(errors):
             errors.append(f"{name}: wrong plugin schema")
         if "com.openai" not in manifest.get("extensions", {}):
             errors.append(f"{name}: missing OpenAI metadata")
-        logo = folder / "assets/logo.png"
-        if not logo.is_file() or logo.read_bytes() != (ROOT / "assets/logo.png").read_bytes():
-            errors.append(f"{name}: missing or stale logo")
+        for image in ("logo.png", "icon.png"):
+            copy = folder / "assets" / image
+            if not copy.is_file() or copy.read_bytes() != (ROOT / "assets/logo.png").read_bytes():
+                errors.append(f"{name}: missing or stale {image}")
         entry = claude.get(name, {})
         expected = ["./skills/" + skill for skill in pack["skills"]]
         if entry.get("skills") != expected:
