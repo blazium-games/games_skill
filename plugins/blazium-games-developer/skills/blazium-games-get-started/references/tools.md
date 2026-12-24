@@ -16,6 +16,12 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `decide_preview_application` | `uid`, `user_uid`, `username` (invite), `action` (`accept`, `decline`, `remove`, `grant`, or `invite`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `invite` grants a seat by username. `grant` gives that person ownership and waits for the account owner. A seat does not unlock the other sold channel |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
 | `get_game_analytics` | `uid`, optional `build` | | Store page views, visitors, downloads, browser plays, purchases, sign-ins, registered events, stable build health, Scripted API and lobby use. The periods are fixed (30 days, or the plan's history) and days are UTC. `build` limits only the registered events |
+| `query_analytics` | `uid`, `metrics`, optional `more_games`, `from`, `to`, `step`, `group_by`, `filters`, `compare_to`, `sort`, `limit`, `next` | | Numbers over dates you choose: players, retention, playtime, store visits, downloads, browser plays, sales and custom events. At most 200 rows, `next` reads on |
+| `query_retention` | `uid`, optional `days`, `rolling`, `cohort`, `from`, `to`, `group_by`, `filters`, `compare_to`, `next` | | How many new players came back 1, 3, 7, 14 or 30 days later |
+| `list_analytics_metrics` | | | The numbers `query_analytics` can answer |
+| `list_analytics_dimensions` | `uid`, optional `name`, `source`, `event`, `search`, `from`, `to`, `limit`, `offset` | | The fields that split or filter the numbers. With `name` the values of that field, most used first |
+| `get_analytics_coverage` | `uid` | | Which days have numbers, and how far back the plan shows |
+| `get_account_analytics` | optional `offset` | | Store numbers of all your games together, and per game |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
 | `set_achievements` | `uid`, `achievements` | mcp:catalog.write | Replaces the achievement list |
 | `get_stats` | `uid` | | Integer stats, op, and writers |
@@ -68,7 +74,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_deploy_key` | `uid`, `idempotency_key` | write | Creating a new deploy key replaces the previous one. Uploads that used the old key stop working. Returns both values once, after the project owner approves. The access token can be copied later from the Deploy keys tab. The secret cannot |
 | `list_channels` | `uid` | | Channel pointers (stable, beta, dev, custom), expiry, beta subscribers, and history |
 | `promote_build` | `uid`, `channel`, `build_id`, `expires_in_hours`, `idempotency_key` | write | Point a channel at a clean build. `stable` waits for the human's approval |
-| `rollback_channel` | `uid`, `channel` | write | Move a channel back to its previous build |
+| `rollback_channel` | `uid`, `channel`, `app` | write | Move one app's channel back to its previous build. `app` is needed when several apps are on the channel: `main` or the app id from `list_channels`. `stable` waits for the human's approval |
 | `list_crash_groups` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Crash groups by cause, most recently seen first, up to 100 a page (`next_page`), with status, counts per build and a sample crash id |
 | `get_crash_group` | `uid`, `group` | `mcp:crash.read` | One group: status, frames, builds, assignee, note, history and `revision` |
 | `update_crash_group` | `uid`, `group`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |

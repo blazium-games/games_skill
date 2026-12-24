@@ -18,7 +18,7 @@ Never send a player token to the developer server, or a developer token to the p
 Use these instead of browsing the website. Signed-in pages do not have facts the tools already return.
 
 - Docs map: https://docs.blazium.games/llms.txt
-- Search the docs: https://docs.blazium.games/.well-known/search?q={query}
+- Search the docs: https://blazium.games/.well-known/docs-search?q={query}
 - Platform map: https://blazium.games/llms.txt
 - Search the store: https://blazium.games/.well-known/search?q={query}
 - One project's public facts: `https://<username>.blazium.games/<vanity_name>/llms.txt`

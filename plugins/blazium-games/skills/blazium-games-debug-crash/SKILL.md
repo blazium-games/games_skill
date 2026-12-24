@@ -68,7 +68,7 @@ Give the user:
 - The file and function, with a code reference
 - The builds and platforms affected, and how many reports
 - A proposed fix, and a test or reproduction step
-- If the build is live on `stable` and crashing badly, offer `rollback_channel` (needs write access). Players go back to the previous build and nothing is deleted
+- If the build is live on `stable` and crashing badly, offer `rollback_channel` (needs write access). In a project with several apps, pass `app` from `list_channels`, or `main` for the main app. Players go back to the previous build and nothing is deleted
 - Once a fix ships, offer to mark the crash group. Call `get_crash_group` for its `revision` and `releases`, then `update_crash_group` with `status` `fixed` and `fixed_build_id` (needs `mcp:crash.write`). Only do this when the user says yes. A `409` means somebody changed the group: read it again
 - Once a fix ships, offer to mark the matching bug tickets with `update_bug_ticket` (`status` `fixed`, or `closed` if it won't be fixed). `open` reopens one
 
