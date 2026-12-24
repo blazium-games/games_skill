@@ -32,7 +32,7 @@ Call `quote_purchase` with the game `uid` (or vanity name). For a donation to a 
 
 If `get_game_details` lists `skus` (editions such as deluxe, beta access, or a bundle), ask the human which one and pass its slug as `sku` to both `quote_purchase` and `purchase_game`. Without `sku` the cheapest edition is bought. Owners of a cheaper edition pay only the difference.
 
-The quote returns price, tax, and `total_cents`. Tax depends on the human's saved address.
+The quote returns price, `service_fee_cents` (8% + $0.25), tax, and `total_cents`. Tax depends on the human's saved address.
 
 ## 3. Confirm with the human
 
@@ -65,7 +65,7 @@ Call `purchase_game` (or `donate_to_game` with the same `amount_cents`) with:
 | `4093` | The game doesn't accept donations |
 | `4155` | Unknown edition. Check `skus` in `get_game_details` |
 | `4157` | The human already owns this edition or a higher one |
-| `4165` | Beta access is sold as an edition. Offer the `beta_access` edition from `data.skus` |
+| `4165` | Alpha or beta access is sold as an edition. The message names Alpha or Beta. Offer that `alpha_access` or `beta_access` edition from `data.skus`. One edition does not include the other channel |
 | `4030` | A project-bound developer token. Use the player server instead |
 | `4034` | Buying moved to the player server; the developer copies no longer work. Use `blazium-games-player` |
 
@@ -74,7 +74,7 @@ Call `purchase_game` (or `donate_to_game` with the same `amount_cents`) with:
 The result has `approval_required: true` and an `approval` with its `uid`. The human got an email with a link and a 6-digit code.
 
 1. Tell the human: approve with the link in the email, or read you the code. A client with URL elicitation opens the approval page for them instead.
-2. If they give you the code, call `confirm_approval` with `approval_id` and `code`. `4216` means the code is wrong or expired.
+2. If they asked you to buy it, you may approve it yourself with `approve_request` (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), then retry. Otherwise, if they give you the code, call `confirm_approval` with `approval_id` and `code`. `4216` means the code is wrong or expired.
 3. Otherwise call `get_approval` after they say they approved, or wait for the `approval.decided` event when events are on. `status` is `pending`, `approved`, `denied`, `expired`, or `used`.
 4. Once `approved`, call `purchase_game` (or `donate_to_game`) again with the same `idempotency_key` and `confirm_total_cents`. The approval covers only that purchase and expires after 30 minutes; if it expired, the retry sends a new email.
 

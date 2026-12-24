@@ -37,6 +37,8 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `donate_to_game` | buy | Donate to a free game from the balance |
 | `get_approval` | read | State of an approval |
 | `confirm_approval` | write | Approve with the human's emailed code |
+| `approve_request` | write | Approve a waiting action yourself for the person you act for (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), then retry with the same `idempotency_key` |
+| `list_approvals` | read | Your approvals and who decided each |
 | `get_library` | read | Owned games, refund windows, play time |
 | `get_download_link` | read | 5-minute signed URL for a Windows, Linux, or content-pack file. A web build is hosted and is not downloaded. |
 | `get_agent_policy` | read | This agent's spending limit |
@@ -52,7 +54,7 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `suggest_tag` | write | Suggest a tag for a game the human owns and played for an hour (`4237` before that), or `remove` it; up to 5 per game. Without `tag`, returns their suggestions. Only suggest tags the human chose |
 | `get_shelf` | read | A home page shelf for the human's `os` (`limit` 1-24): `tonight` (short sessions with a healthy build), `unheard_of` (recent listings few people have found), `featured`, `new`, `recently_updated`, `made_with_blazium`, `in_development`, `browser_playable`, `community`, or `tools_and_assets`. `has_browser_build` and `has_downloads` say how each one plays |
 | `get_game_details` | read | One listing: taxonomy, price, files with scan state and checksum, similar titles, links to its pages on other stores (`store_links`), ownership |
-| `install_build` | read | License and scan check, checksum, 5-minute download URL, and a `blazium://install/<uid>` hand-off. Uses the channel the human follows unless `channel` is given. Fails unless the file is clean |
+| `install_build` | read | License and scan check, checksum, 5-minute download URL, and a `blazium://install/<uid>` hand-off. Uses the channel the human follows (`stable`, `alpha`, or `beta`) unless `channel` is given. Fails unless the file is clean |
 | `launch_game` | read | `blazium://game/<uid>` hand-off. The launcher remote is port 39220. `blazium://buy/<uid>` does not install. Chat is IRC on `irc.blazium.online:6697` |
 | `set_channel` | write | Follow exactly one of `stable`, `alpha`, or `beta`. One call replaces the other. This is not an alpha or beta listing |
 | `apply_preview` | write | Join or apply for an alpha or beta listing. A preview seat lets you play. It is not ownership, a review waits until you own the game, and you can still buy |
@@ -133,7 +135,7 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 
 | Tool | What it does |
 |------|--------------|
-| `buy_post` | Buy one patron post. Requires confirm_total_cents from the post price and a unique idempotency_key. Past the spending limit it returns approval_required. |
+| `buy_post` | Buy one patron post. Requires confirm_total_cents (the post price plus the 8% + $0.25 service fee and tax) and a unique idempotency_key. Past the spending limit it returns approval_required. |
 | `pledge` | Join a developer's patron tier from the wallet or by card. Past this agent's spending limit it returns approval_required. idempotency_key is required. |
 | `cancel_membership` | Stop renewing a patron membership. Access lasts until the period already paid for ends. |
 | `request_refund` | Ask for a refund of one purchase (`purchase_uid`). Not listed on an account unless Blazium staff turned on MCP refunds for it. On every other account a refund is a human action on the Library page and the route answers `4084`. When it is on, the account owner approves each request. |

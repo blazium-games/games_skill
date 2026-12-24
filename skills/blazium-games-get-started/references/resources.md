@@ -11,7 +11,7 @@ JSON resources return JSON. `{uid}` accepts a game uid or vanity name. `ui://` r
 | `ui://blazium-games/account.html` | `account` | Account status, with links to finish sign-in on the website. MIME `text/html;profile=mcp-app` |
 | `ui://blazium-games/approval.html` | `approval` | Approval status, confirm link, and the emailed code |
 | `ui://blazium-games/dev-game.html` | `dev-game` | Store pages this account can edit |
-| `ui://blazium-games/analytics.html` | `analytics` | Visitor analytics |
+| `ui://blazium-games/analytics.html` | `analytics` | Number tiles, daily line charts and tables for one game |
 | `ui://blazium-games/sales.html` | `sales` | Sales, and a price form that saves when the human clicks |
 | `ui://blazium-games/crashes.html` | `crashes` | Crash reports and a private download link |
 | `ui://blazium-games/bugs.html` | `bugs` | Bug tickets, status buttons, and the log |
@@ -26,7 +26,7 @@ A host that supports MCP Apps (`2026-01-26`) renders a `ui://` resource beside t
 | URI template | Name | Contents |
 |--------------|------|----------|
 | `blazium-games://games/{uid}` | `game` | One game page |
-| `blazium-games://games/{uid}/analytics` | `game-analytics` | Visitor analytics for a game |
+| `blazium-games://games/{uid}/analytics` | `game-analytics` | The same answer as `get_game_analytics` |
 | `blazium-games://games/{uid}/crashes` | `game-crashes` | Crash reports for a game |
 | `blazium-games://games/{uid}/deploy` | `game-deploy` | Non-secret deploy endpoints and the short code of each deploy key |
 | `blazium-games://games/{uid}/builds` | `game-builds` | Uploaded builds and crash reporter build_ids |
