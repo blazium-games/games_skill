@@ -12,7 +12,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
 | `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `status`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. A new page is `draft`, indexable unless `indexable` is `false`, and `status` defaults to `prototype`. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`). The response includes `next_step`, which points to `game_setup_walkthrough` |
 | `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. `preview_auto_join` lets people join without approval |
-| `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `next_before` is the next page |
+| `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `pending` counts everyone waiting. `next_before` is the next page |
 | `decide_preview_application` | `uid`, `user_uid`, `action` (`accept`, `decline`, `remove`, or `grant`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `grant` gives that person ownership and waits for the account owner |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
 | `get_game_analytics` | `uid`, optional `build` | | Visitor analytics plus registered funnel events: count, unique devices, and a daily series |
@@ -117,7 +117,7 @@ The same feed as `events/list`, `events/poll`, `events/stream`, `events/subscrib
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
 | `list_event_subscriptions` | optional `uid` | | This account's webhook subscriptions: event, game, callback host, agent, last delivery, active. Never a callback URL or secret |
-| `list_game_events` | `uid`, optional `event` (`bug.created`, `crash.created`, `sale.completed`, `refund.created`, `review.created`, `build.scanned`), `cursor` | the event's read scope | The `events/poll` answer for one game. No cursor starts from now; pass the returned `cursor` next time |
+| `list_game_events` | `uid`, optional `event` (`bug.created`, `crash.created`, `sale.completed`, `refund.created`, `review.created`, `application.created`, `build.scanned`), `cursor` | the event's read scope | The `events/poll` answer for one game. No cursor starts from now; pass the returned `cursor` next time |
 | `revoke_event_subscription` | `sub_id` | | Stops one webhook subscription. `events/subscribe` makes a new one |
 
 ## Tools, mods and press
