@@ -52,7 +52,7 @@ To inspect a scene in a local project, use the [editor connector](https://blaziu
 
 ## Rebuild the plugins
 
-Edit the original skill under `skills/` or its pack in `scripts/packs.py`. Then run `python scripts/sync_packs.py` and `python scripts/validate_packs.py`. Commit the generated directories so a GitHub install has the same files as the release. Release archives use the resolved npm version. For a client check, run `python scripts/check_clients.py` with Claude Code and Antigravity installed. This uses disposable profiles and does not request account access.
+Skill text is written in [games_docs](https://github.com/blazium-games/games_docs). Change it there, run `python scripts/sync_docs_skills.py <games_docs>` here, and put that games_docs commit in `docs-ref`. CI compares the two. Packs are in `scripts/packs.py`. After either change, run `python scripts/sync_packs.py` and `python scripts/validate_packs.py`. Commit the generated directories so a GitHub install has the same files as the release. Release archives use the resolved npm version. For a client check, run `python scripts/check_clients.py` with Claude Code and Antigravity installed. This uses disposable profiles and does not request account access.
 
 ## This repo
 

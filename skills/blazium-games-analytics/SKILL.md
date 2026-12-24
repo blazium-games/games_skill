@@ -1,16 +1,16 @@
 ---
 name: blazium-games-analytics
-description: Read and summarize Blazium Games visitor analytics for a game page, including views, unique visitors, countries, and tracked actions. Use when the user asks how their game page is doing, for traffic numbers, or for a weekly analytics summary.
+description: Read and summarize Blazium Games analytics for one game, including store page views, unique visitors, countries, downloads, browser plays, purchases, sign-ins, registered events, build health and hosted services. Use when the user asks how their game page is doing, for traffic numbers, or for an analytics summary.
 license: MIT
 ---
 
 # Blazium Games: Analytics
 
-Summarize store page traffic for one game.
+Summarize store page traffic, downloads and plays for one game.
 
 ## Invoke This Skill When
 
-- "How is my game page doing?", "how many visitors this week?"
+- "How is my game page doing?", "how many visitors did I get?"
 - "Which countries are my players from?"
 - The user runs the `analytics_summary` prompt
 
@@ -21,34 +21,71 @@ Summarize store page traffic for one game.
 ## 1. Fetch
 
 1. Resolve the game with `list_games` if the user did not give a `uid`.
-2. Call `get_game_analytics` with `uid` and, when the user names a build, `build` (or read `blazium-games://games/{uid}/analytics`).
+2. Call `get_game_analytics` with `uid` (or read `blazium-games://games/{uid}/analytics`). Pass `build` only to limit `events[]` to one build. It changes no other number.
 
-## 2. Interpret
+You cannot choose a date range. Each number has the fixed period shown below, so name that period with every number you report.
 
-| Field | Meaning |
-|-------|---------|
-| `total_views` | Page visits (`visited` actions) |
-| `unique_visitors` | Distinct sessions |
-| `country_breakdown.countries[]` | `country`, `count`, `percent` |
-| `per_game[]` | Visitors and actions per game |
-| `actions[]` | Tracked actions such as visits and downloads |
-| `downloads.total` | Downloads that went through in the last 30 days |
-| `downloads.anonymous` | Downloads with no account (anonymous downloads on) |
-| `downloads.by_source[]` | `website`, `asset_library` (Godot or Blazium editor), `api`, `mcp_player`, `mcp_dev` |
-| `downloads.by_access[]` | `anonymous`, `owner`, `free`, `purchase`, `grant`, `key`, `bundle` |
-| `downloads.by_outcome[]` | Every attempt, including refusals such as `sign_in_required` and `payment_required` |
-| `events[]` | Registered funnel events: `name`, `count`, `unique_devices`, and `daily`. This is not visitor or download analytics |
+## 2. Periods
+
+- **30 days**: the last 30 days, up to now.
+- **Plan history**: as far back as the game's plan keeps data. Free is 45 days, Grow is 360 days and Scale is 5 years. `sapi.since` and `lobby.since` give the exact start. These are not all-time totals.
+- **All time**: no limit.
+
+There is no weekly total. For "this week", add up the last seven days of a `daily[]` list and say which days they are. `daily[]` counts all page actions, not visitors, and no field gives visitors per day. Say so, and offer the 30-day visitor number instead.
+
+Days are UTC, written `YYYY-MM-DD`. A day with nothing is left out of every daily list, so read a missing day as 0, unless the block is marked `truncated`. The lists can be out of order. The first and the last day are not full days.
+
+## 3. Fields
+
+| Field | Period | Meaning |
+|-------|--------|---------|
+| `last_30_days.views` | 30 days | Store page views |
+| `last_30_days.unique_visitors` | 30 days | Distinct browser sessions that viewed the page |
+| `last_30_days.downloads` | 30 days | Downloads that went through |
+| `last_30_days.purchases` | 30 days | Paid purchases |
+| `last_30_days.earnings_cents` | 30 days | What the seller earned, in US cents, after refunds |
+| `last_30_days.players_active` | 30 days | Library players who played |
+| `funnel.visits`, `funnel.downloads`, `funnel.purchases` | 30 days | Page views, then downloads, then purchases |
+| `funnel.download_rate`, `funnel.purchase_rate` | 30 days | Downloads per view, and purchases per download, as a fraction (0.25 is 25%). Left out when there is nothing to divide by |
+| `daily[].day`, `daily[].count` | 30 days | All page actions per day, not only visits |
+| `total_views` | Plan history | Store page views (`visited` actions) |
+| `unique_visitors` | Plan history | Distinct browser sessions with any action |
+| `country_breakdown.countries[].country`, `country_breakdown.countries[].count`, `country_breakdown.countries[].percent` | Plan history | Sessions per country. `percent` is text, such as `"38.2"`, and leaves out sessions with no known country |
+| `actions[].action`, `actions[].count` | Plan history | Page actions by name |
+| `per_game[].visitors` | Plan history | Page **views**, not people. It equals `total_views` for one game |
+| `per_game[].views_30d`, `per_game[].unique_30d` | 30 days | Page views and distinct sessions |
+| `downloads.total`, `downloads.unique_users`, `downloads.anonymous` | 30 days | Downloads that went through, the signed-in accounts among them, and downloads with no account |
+| `downloads.by_source[].source` | 30 days | `website`, `asset_library` (Godot or Blazium editor), `api`, `mcp_player`, `mcp_dev` |
+| `downloads.by_access[].access` | 30 days | `anonymous`, `owner`, `free`, `purchase`, `grant`, `key`, `bundle`, `membership`, `steam`, `preview` |
+| `downloads.by_client[].client`, `downloads.by_country[].country`, `downloads.daily[].count` | 30 days | Downloads by program, by country and by day |
+| `downloads.by_outcome[].outcome` | 30 days | Every attempt, including refusals such as `sign_in_required` and `payment_required` |
+| `plays.total`, `plays.unique_users`, `plays.anonymous` | 30 days | Plays in the browser player. They are not downloads |
+| `plays.total_seconds`, `plays.median_session_seconds` | 30 days | Time in the browser player |
+| `plays.by_source[].source`, `plays.by_role[].role`, `plays.daily[].count` | 30 days | Browser plays by place, by `full` or `demo`, and by day |
+| `play.players`, `play.play_seconds` | All time | Players and play time recorded in player libraries |
+| `play.players_active` | 30 days | Library players who played |
+| `connections.sign_ins`, `connections.login_started`, `connections.abandoned`, `connections.by_provider` | Plan history | Player sign-ins finished, started and given up, and finished sign-ins by provider |
+| `connections.lobby_admitted`, `connections.lobby_refused`, `connections.lobby_failed` | Plan history | Lobby joins |
+| `connections.ice_sessions`, `connections.ice_denied`, `connections.signal_connections` | Plan history | Multiplayer connections. Every number in `connections` also has a 30-day twin, such as `connections.sign_ins_30d` |
+| `events[].name`, `events[].count`, `events[].unique_devices`, `events[].daily[].count` | Plan history | Custom events registered with `set_funnels`. Launch events such as `boot_ok` are never here |
+| `health.band`, `health.devices`, `health.boot_ok`, `health.crash_on_boot`, `health.median_session_seconds` | 30 days | Launch health of the stable build, counted in devices. It is updated about once an hour while launch events arrive, so a build that nobody launches keeps its last numbers. Left out when the build never had launch events. `get_build_health` has the newest 50 builds, with the time of each update |
+| `crashes_7d` | 7 days | Crash reports |
+| `reviews.count`, `reviews.enjoyed`, `reviews.quality_avg`, `reviews.unreplied` | All time | Player reviews |
+| `sapi.enabled`, `sapi.totals.calls`, `sapi.totals.errors`, `sapi.totals.refused`, `sapi.daily[].calls`, `sapi.logics[].logic` | Plan history | Scripted API use. `get_sapi_analytics` returns the same block |
+| `lobby.plan`, `lobby.totals.lobbies_created`, `lobby.totals.peak_players`, `lobby.totals.cap_rejected`, `lobby.daily[].joins` | Plan history | Lobby use, the plan and refusals at its limits. `get_lobby_analytics` returns the same block |
+
+`downloads.truncated`, `plays.truncated` or `events[].truncated` set to `true` means the report reached its row limit. The numbers in that block can be too low, and days can be missing from it. The mark on `events[]` covers all events together. Tell the user. `sapi` and `lobby` have a row limit too, but do not say when they reach it.
 
 Analytics are aggregate. Individual visitors are not identifiable through the MCP.
 
-## 3. Summarize
+## 4. Summarize
 
-Report in a few sentences:
+Report in a few sentences, with the period of each number:
 
-- Views and unique visitors
-- Top three countries with percentages
-- Notable actions (for example downloads compared with views)
-- Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts from the editor asset library, for example)
+- Views and unique visitors in the last 30 days
+- Top three countries with percentages (plan history)
+- The funnel: downloads compared with views, and purchases compared with downloads
+- Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts, for example). The answer does not say where refused attempts came from
 - One suggestion, such as improving the tagline if views are high but downloads are low
 
 For crash trends, use `blazium-games-debug-crash` instead. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).

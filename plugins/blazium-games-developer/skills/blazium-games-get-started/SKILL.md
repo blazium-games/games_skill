@@ -18,7 +18,9 @@ Never send a player token to the developer server, or a developer token to the p
 Use these instead of browsing the website. Signed-in pages do not have facts the tools already return.
 
 - Docs map: https://docs.blazium.games/llms.txt
+- Search the docs: https://docs.blazium.games/.well-known/search?q={query}
 - Platform map: https://blazium.games/llms.txt
+- Search the store: https://blazium.games/.well-known/search?q={query}
 - One project's public facts: `https://<username>.blazium.games/<vanity_name>/llms.txt`
 - Developer server card: https://mcp.blazium.games/developer/server-card
 - Player server card: https://mcp.blazium.games/player/server-card
@@ -92,7 +94,7 @@ If OAuth is not possible (headless CI, remote agents), use an API key instead. S
 | Rotate MCP or deploy keys | `blazium-games-keys` |
 | Moderate a game's chat channel (guests, bans, mutes) | `get_game_chat`, then `set_chat_guests`, `ban_chat_user`, or `suspend_chat_user` only when the human asks ([tools](./references/tools.md)) |
 | Learn when a bug, crash, sale, refund, review, build scan, or approval happens | The `watch_game_events` prompt: `events/poll`, `events/stream`, or `events/subscribe` with a signed webhook, or `list_game_events` ([tools](./references/tools.md#events)) |
-| Join an alpha or beta, or give those seats ownership | `update_game` (`status`, `preview_auto_join`), `list_preview_applications`, `decide_preview_application`, `grant_preview_ownership` on the developer server. A player uses `apply_preview` and `leave_preview` (`blazium-games-player`). Do not use `set_channel` for the listing |
+| Join an alpha or beta, or give those seats ownership | `update_game` (`status`, `sell_alpha`, `sell_beta`, `alpha_applications`, `beta_applications`, `alpha_auto_join`, `beta_auto_join`), `list_preview_applications`, `decide_preview_application` (`invite` by username), `grant_preview_ownership` on the developer server. A player uses `apply_preview` and `leave_preview` (`blazium-games-player`). Do not use `set_channel` for the listing. A seat does not unlock the other sold channel |
 | Find, review, or play games as a player, or get a chat token | `blazium-games-player` |
 | Buy a game or donate | `blazium-games-purchases` |
 

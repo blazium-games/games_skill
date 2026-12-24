@@ -1,0 +1,22 @@
+name: Skills behind games_docs
+
+# CI compares skills/ with the games_docs commit in docs-ref. This weekly run compares it with
+# games_docs master and fails when the skill text there is newer.
+on:
+  schedule:
+    - cron: "13 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: blazium-games/games_docs
+          path: games_docs
+      - run: python3 scripts/sync_docs_skills.py games_docs --check

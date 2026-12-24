@@ -39,8 +39,8 @@ On the developer server (`blazium-games` with `mcp:write` or `mcp:money`) or via
 | Rail | Setup | Arrival SLA | Notes |
 | --- | --- | --- | --- |
 | **Stripe USD** (`stripe`) | Stripe Express onboarding | Weekdays 8am–5pm Pacific | US bank transfers |
-| **Stripe Crypto** (`stripe_crypto`) | `set_stripe_crypto_payouts` + Stripe onboarding | Up to **45 business days** | Multi-chain USDC via Stripe; 24-business-hour address lock |
-| **Direct Solana** (`solana`) | `set_solana_payouts` (address) | Up to **45 business days** | Direct SPL USDC; deducts Solana gas/ATA fee; 24-business-hour address lock |
+| **Stripe Crypto** (`stripe_crypto`) | `set_stripe_crypto_payouts` + Stripe onboarding | Up to **45 business days** | Multi-chain USDC via Stripe; 48-business-hour payout hold on any change |
+| **Direct Solana** (`solana`) | `set_solana_payouts` (address) | Up to **45 business days** | Direct SPL USDC; deducts Solana gas/ATA fee; 48-business-hour payout hold on any change |
 | **PayPal** (`paypal`) | `set_paypal_payouts` (email) | Up to **14 business days** | Manual staff dispatch |
 
 Every cash-out (`cash_out` / `chauffeur payouts cash-out`) waits 64 business hours before dispatch and always requires account owner approval.

@@ -78,4 +78,4 @@ Keys start with `bgames_mcp_`. Issuing a new account key invalidates every previ
 
 ## Server card
 
-`https://mcp.blazium.games/developer/server-card` is the server card (name, version, endpoint, protocol versions, extensions, and authorization). The legacy `https://mcp.blazium.games/.well-known/mcp/server-card.json` is still served at 1.32.1 and also lists every tool, prompt, and resource. The server card above is the one to read. `tools/list`, `prompts/list`, and `resources/list` are the live catalog.
+`https://mcp.blazium.games/developer/server-card` is the server card (name, version, endpoint, protocol versions, extensions, and authorization). The legacy `https://mcp.blazium.games/.well-known/mcp/server-card.json` is still served and still lists every tool, prompt, and resource. Read the server card above instead. `tools/list`, `prompts/list`, and `resources/list` are the live catalog.

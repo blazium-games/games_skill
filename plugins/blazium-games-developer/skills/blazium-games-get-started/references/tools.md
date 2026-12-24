@@ -11,11 +11,11 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_lobby` | `uid` | | Lobby settings and published packs: enabled, relay or scripted, TURN, the active checksum, and pack history |
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
 | `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `status`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. A new page is `draft`, indexable unless `indexable` is `false`, and `status` defaults to `prototype`. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`). The response includes `next_step`, which points to `game_setup_walkthrough` |
-| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. `preview_auto_join` lets people join without approval |
+| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `sell_alpha`, `sell_beta`, `alpha_price_cents`, `beta_price_cents`, `alpha_applications`, `beta_applications`, `alpha_auto_join`, `beta_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. Each channel has sell access, allow applications, and join without approval |
 | `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `pending` counts everyone waiting. `next_before` is the next page |
-| `decide_preview_application` | `uid`, `user_uid`, `action` (`accept`, `decline`, `remove`, or `grant`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `grant` gives that person ownership and waits for the account owner |
+| `decide_preview_application` | `uid`, `user_uid`, `username` (invite), `action` (`accept`, `decline`, `remove`, `grant`, or `invite`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `invite` grants a seat by username. `grant` gives that person ownership and waits for the account owner. A seat does not unlock the other sold channel |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
-| `get_game_analytics` | `uid`, optional `build` | | Visitor analytics plus registered funnel events: count, unique devices, and a daily series |
+| `get_game_analytics` | `uid`, optional `build` | | Store page views, visitors, downloads, browser plays, purchases, sign-ins, registered events, stable build health, Scripted API and lobby use. The periods are fixed (30 days, or the plan's history) and days are UTC. `build` limits only the registered events |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
 | `set_achievements` | `uid`, `achievements` | mcp:catalog.write | Replaces the achievement list |
 | `get_stats` | `uid` | | Integer stats, op, and writers |
@@ -41,6 +41,9 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `revoke_server_key` | `uid`, `key_id` | | Revokes one game server key |
 | `get_web_player` | `uid` | | Browser player settings, including the Discord application id, public key, and share links |
 | `set_web_player` | `uid` | `enabled`, `full_build_id`, `demo_build_id`, `width`, `height`, `fullscreen`, `mobile`, `click_to_play`, `hide_branding`, `start_fullscreen`, `embed_enabled`, `embed_domains`, `discord_enabled`, `application_id`, `public_key`, `share_build_id`, `share_enabled` | Choose the full build, an optional demo, the player size, branding, fullscreen launch, embed settings, and Discord activity hosting. `share_build_id` and `share_enabled` together turn one web build's unlisted link on or off. Hosting stays off unless `discord_enabled` is set, and it still requires the player to be on plus both values. Needs mcp:build.write |
+| `add_connect_host` | `uid`, `host` | `wildcard`, `port`, `scheme` | Save an outbound connect host for the browser player and return its DNS TXT verification token. Needs mcp:build.write |
+| `verify_connect_host` | `uid`, `host_id` | — | Check the DNS TXT record for a saved outbound connect host and mark it verified. Needs mcp:build.write |
+| `remove_connect_host` | `uid`, `host_id` | — | Remove a saved outbound connect host from the browser player. Needs mcp:build.write |
 | `set_host_fetch` | `uid`, `build_id`, `enabled` | `rotate` | Turns on, turns off, or rotates the file URL a host uses to download one web build. TikTok, Douyin, WeChat, YouTube, Reddit, Newgrounds, CrazyGames, Poki, Meta, and GameDistribution can have one. Discord, Telegram, Steam, GOG, Epic, and itch do not. The player server does not return this URL |
 | `list_game_crashes` | `uid`, optional `group`, `build_id`, `origin`, `since`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
 | `get_crash` | `uid`, `crash_id` | | One crash with metadata, analysis, and stack availability |
@@ -53,7 +56,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `delete_build` | `uid`, `build_id` | write | Deletes one build after the owner approves. A public game must keep a clean build |
 | `add_game_admin` | `uid`, `invite` | write | Invites an admin. Owner only, and the owner approves |
 | `remove_game_admin` | `uid`, `admin_id` | write | Removes an admin. Owner only |
-| `delete_game` | `uid` | write | Deletes a game the caller owns, after the owner approves |
+| `delete_game` | `uid` | write | Website only: refused with `4083` over MCP |
 | `get_game_build` | `uid`, `build_id` | | One build with its files and crash reporter headers |
 | `list_mcp_keys` | none | account | MCP API key prefixes. Secrets are never returned |
 | `request_mcp_key` | `idempotency_key` | account, write | Issue a new MCP API key and invalidate every previous one. Waits for the human's approval, then returns the secret once |
@@ -99,8 +102,9 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `create_gift_link` | `uid`, `pool`, `note` | write | A single-use redeem link for one person, shown once |
 | `list_key_pools` | `uid` | | Pools with size, redeemed, unredeemed, and gift link counts |
 | `validate_listing` | `uid` | | Listing check (errors block going public), current taxonomy, and allowed values |
+| `schedule_release` | `uid`, `release_at` | write | Set when the page goes public by itself (a time with an offset, up to one year ahead); an empty string cancels, leaving it out reads it |
 | `game_setup_walkthrough` | `uid` | | Read-only setup steps, failing listing checks, field limits, `next_tool`, `developer_ready` and `developer_next_step`, and the release step (`promote_build`). It does not change the game and does not return secrets |
-| `update_game_taxonomy` | `uid`, `genres`, `tags`, `tone`, `inputs`, `content_warnings`, `engines`, `session_bucket`, `net`, `players_min`, `players_max`, `authorship`, `authorship_credit`, `ai_uses` | write | Set the taxonomy, the made-with label (`human`, `human_agent`, `agent_heavy`, empty clears; credit up to 120 characters), and the generative AI disclosure (`art`, `audio`, `code`, `text`, `voice`, `runtime`; empty list means none); only passed fields change |
+| `update_game_taxonomy` | `uid`, `genres`, `tags`, `tone`, `inputs`, `content_warnings`, `engines`, `session_bucket`, `net`, `players_min`, `players_max`, `authorship`, `authorship_credit`, `ai_uses`, `ai_use_note` | write | Set the taxonomy, the made-with label (`human`, `human_agent`, `agent_heavy`, empty clears; credit up to 120 characters), and the generative AI disclosure (`art`, `audio`, `code`, `text`, `voice`, `runtime`; empty list means none); only passed fields change |
 | `set_similar_games` | `uid`, `games` | write | Replace the similar titles (up to 10) |
 | `set_media` | `uid`, `kind` (`cover`, `thumbnail`, `gallery`) | write | Returns the `chauffeur media` commands and image limits (PNG, JPEG, GIF, WebP, sniffed from the file). Wide images need width/height between 1.70 and 1.85. Thumbnail 1280x720 recommended, 960x540 to 1920x1080, 5 MB. Cover 1024x576 recommended, 1024x576 to 2048x1152, 8 MB. Screenshot 1920x1080 recommended, 1280x720 to 2048x1152, 10 MB. Avatar 256x256 to 512x512, square (0.95 to 1.05), 2 MB, on the account settings page. MCP never uploads images |
 | `scan_status` | `uid` | | Virus-scan state and history per build file, and files removed for failing the scan |
@@ -128,7 +132,7 @@ A tool, mod or plugin names the game it is for with `parent` on `create_game` or
 |------|--------|--------|--------------|
 | `set_mod_settings` | `uid`, `install_path`, `loader`, `instructions` | write | Mods and plugins only (`4234` otherwise). Relative install path, lowercase loader slug (for example `bepinex`), markdown instructions up to 8000 characters. Replaces all three |
 | `get_press_kit` | `uid` | | The press kit behind the listing's `/press` page and `press.zip` |
-| `set_press_kit` | `uid`, `release_date`, `website_url`, `press_email`, `trailer_url`, `history`, `features`, `awards`, `links`, `quotes`, `credits` | write | Replace the whole press kit; omitted fields are cleared, so read it with `get_press_kit` first. https links only; up to 20 features, awards, links and quotes, and 50 credits |
+| `set_press_kit` | `uid`, `release_date`, `website_url`, `wiki_url`, `press_email`, `trailer_url`, `history`, `features`, `awards`, `links`, `quotes`, `credits` | write | Save the press kit; omitted fields stay, a list you send replaces that whole list, so read it with `get_press_kit` first. https links only; up to 20 features, awards, links and quotes, and 50 credits |
 | `hide_community_tag` | `uid`, `tag`, `show` | write | Hide a player-suggested tag from the store page, or show it again with `show`. Without `tag`, lists every suggestion with its vote count |
 | `get_store_links` | `uid` | | The listing's links to its pages on other stores (shown as "Also on"), and every supported store with its allowed hosts |
 | `set_store_links` | `uid`, `store_links` (`platform`, `url`) | write | Replace every store link; omitted stores are removed, so read them with `get_store_links` first. One per store (`steam`, `gog`, `epic`, `itch`, `humble`, `microsoft`, `playstation`, `nintendo`, `apple`, `google_play`, `gamejolt`), each an https link on that store's own site |
@@ -146,7 +150,7 @@ MCP never uploads files: builds, symbols and store images go through the chauffe
 | `bundle_check` | `uid`, `build_id` | | Informational: store asset packs found inside the build and whether each is `owned`, `licensed`, `attribution`, or `unlicensed` |
 | `mod_compat` | `uid` (a mod), `game` | | The mod's engine compatibility against each supported game's current builds: `compatible`, `incompatible`, or `unknown` |
 | `list_skus` | `uid` | | Editions with slug, kind, price, active flag, order, and bundle listings |
-| `upsert_sku` | `uid`, `sku_uid`, `slug`, `name`, `description`, `kind`, `price_cents`, `bundle_asset_uids`, `active`, `sort_order` | write | Create an edition, or replace one when `sku_uid` is set. Kinds: `standard`, `deluxe`, `beta_access`, `bundle`. Up to 8; the listed price follows the cheapest active one |
+| `upsert_sku` | `uid`, `sku_uid`, `slug`, `name`, `description`, `kind`, `price_cents`, `bundle_asset_uids`, `active`, `sort_order` | write | Create an edition, or replace one when `sku_uid` is set. Kinds: `standard`, `deluxe`, `alpha_access`, `beta_access`, `bundle`. `alpha_access` and `beta_access` each include only that channel. Up to 8; the listed price follows the cheapest active one |
 | `delete_sku` | `uid`, `sku_uid` | write | Retire an edition; owners keep it |
 
 ## Account and payments
@@ -162,7 +166,8 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | `accept_agreement` | `agreements` (each `slug`, `version`, `sha256`; empty accepts everything owed), `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Accepts agreements for the account holder. Naming the version and `sha256` means you only accept text you were shown; a changed text is refused with the current one. Needs both flags true and the human's delegation (see "Agents acting for the person" in auth.md) |
 | `finish_account_setup` | `username`, `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Finishes account setup. Use the username the human chose. A missing password is asked from the person on a form. Needs both flags and the human's delegation |
 | `continue_account_setup` | `on_behalf_of_user`, `agent_assumes_responsibility`, optional `skip_authenticator`, `enable_developer_mode`, `idempotency_key` | account, write | Clears every step the human delegated, in order, and stops at the first one that needs the human, with a link. Set `skip_authenticator` or `enable_developer_mode` only when the human asked. Safe to call again |
-| `enable_developer_mode` | `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Turns developer mode on after the Developer Terms are accepted. Developer server only. Turning it off stays on the website |
+| `disable_developer_mode` | `on_behalf_of_user`, `agent_assumes_responsibility` | account, write | Turns developer mode off. Refused while the account owns or helps run a project, or has active memberships. Developer server only |
+| `enable_developer_mode` | `on_behalf_of_user`, `agent_assumes_responsibility`, optional `idempotency_key` | account, write | Turns developer mode on after the Developer Terms are accepted. Developer server only. Turn it off with `disable_developer_mode` |
 | `request_email_code` | none | account, write | Email a verification code to the human |
 | `verify_email` | `code` | account, write | Verify the email with the code the human read from their inbox |
 | `set_timezone` | `timezone` | account, write | Replace the saved timezone with the human's IANA name, when it is empty or the human asks. Do not send the timezone of the machine running the agent. Unknown names: `4085` |
@@ -173,14 +178,16 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | `list_game_sales` | `uid` | | Sales, donations, refunds, and seller earnings for a game you manage |
 | `get_approval` | `approval_id` | account | State of a purchase approval |
 | `confirm_approval` | `approval_id`, `code` | account, write | Approve with the 6-digit code the human read from their email |
+| `approve_request` | `approval_id`, `on_behalf_of_user`, `agent_assumes_responsibility` | account, write | Approve a waiting owner action yourself, for the person you act for. The owner is emailed. Then retry the original call with the same `idempotency_key` |
+| `list_approvals` | optional `status` | account | Your approvals with who decided each (`owner`, `agent` or `staff`) |
 | `start_payout_setup` | none | account, money | Returns the Earnings page (`/dashboard/earnings`) where the human starts Stripe payout setup. Developer accounts only |
 | `get_payout_dashboard_link` | none | account, money | Returns the same Earnings page. The human opens the Express dashboard from there (`4095` before setup) |
 | `cash_out` | `amount_cents` (at least 2500), optional `method` (`stripe`, `stripe_crypto`, `solana`, `paypal`, `crypto`) | account, money | Cashes out available earnings to the account's own payout method. PayPal can take up to 14 business days and crypto (`stripe_crypto`, `solana`, legacy `crypto`) up to 45 business days; Stripe USD is processed on weekdays from 8:00am to 5:00pm Pacific. Waits for the owner's approval and the owner is emailed. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale |
 | `get_payout_methods` | none | account, read | Stripe (`payouts_ready`), Stripe Crypto (`stripe_crypto`), Direct Solana (`solana`), PayPal (enabled, masked email), legacy crypto, default method, and `can_charge`. Any one ready method satisfies the payment requirement |
 | `set_paypal_payouts` | `enabled`, `email` | account, money | Turns PayPal payouts on or off and sets the PayPal email. Up to 14 business days. Asks the owner first |
-| `set_solana_payouts` | `enabled`, `address` | account, money | Turns direct Solana USDC payouts on (off by default) and sets the Solana address. 24-business-hour address lock, up to 45 business days. Asks the owner first |
-| `set_stripe_crypto_payouts` | `enabled`, optional `chain`, `address` | account, money | Turns Stripe Crypto USDC payouts on and sets target chain/address. 24-business-hour address lock, up to 45 business days. Asks the owner first |
-| `set_crypto_payouts` | `enabled`, `chain`, `address` | account, money | Legacy USDC payout setting (off by default). 24-business-hour address lock, up to 45 business days. Asks the owner first |
+| `set_solana_payouts` | `enabled`, `address` | account, money | Turns direct Solana USDC payouts on (off by default) and sets the Solana address. Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
+| `set_stripe_crypto_payouts` | `enabled`, optional `chain`, `address` | account, money | Turns Stripe Crypto USDC payouts on and sets target chain/address. Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
+| `set_crypto_payouts` | `enabled`, `chain`, `address` | account, money | Legacy USDC payout setting (off by default). Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
 | `get_patron_status` | `developer` (optional) | read | The caller's patron memberships. No card data |
 | `list_patrons` | `page` (optional) | read | Patrons of this developer |
 | `get_patron` | `username` | read | One patron of this developer |
@@ -224,7 +231,8 @@ Full reference: [Scripted API](../../../docs/scripted-api.md). MCP never uploads
 | `get_sapi_file` | `uid`, `path`, optional `checksum`, `channel` | | The source of one file in a stored pack, so you can inspect the live scripts. Edit locally with `chauffeur sapi pull`, then `chauffeur sapi publish` |
 | `get_sapi_features` | `uid` | | Each [feature and capability](../../../docs/scripted-api-features.md): enabled or not, what it needs, its plan, whether it is sensitive, and the link where the owner turns one on |
 | `get_sapi_feature_history` | `uid` | | Who turned features on or off, and from where (dashboard, CLI, MCP, staff or migration) |
-| `enable_sapi_feature` | `uid`, `feature` | | Changes nothing. Only the game owner can turn a feature on, from the website. Returns the link and what the feature needs |
+| `enable_sapi_feature` | `uid`, `feature`, `with_dependencies` | | Turns one feature on for a game you own. Needs feature management on (`manage_sapi_features`). A feature that needs others is refused unless `with_dependencies` is true. A sensitive feature (economy, items, inbox, lobby) returns `approval_required`: approve it with `approve_request`, then retry with the same `idempotency_key`. The owner is emailed. Owner only: an admin or a deploy key cannot |
+| `manage_sapi_features` | `uid`, `dry_run` | | Turns on feature management for a game that still runs every feature. What it already uses stays on; `dry_run` lists it. Owner only |
 | `disable_sapi_feature` | `uid`, `feature`, optional `cascade` | | Turns one feature off. Refused while an enabled feature needs it, unless `cascade` is true. Covered by `mcp:catalog.write` |
 | `get_sapi_analytics` | `uid` | | Calls, errors, refusals (storage, rate, run budget, feature off) and latency per day and per logic |
 | `get_sapi_audit` | `uid`, optional `limit`, `before` | | Every change to the Scripted API (packs, settings, features, data, config, secrets, staff stops) with who made it, newest first. Follow `next_before` for older entries |
@@ -246,7 +254,7 @@ The store of games_slobby, separate from the Scripted API's data and with the sa
 
 ## Field values
 
-- `visibility`: `draft` (owner and admins), `owner` (owner only), `invisible` (link only), or `public`
+- `visibility`: `draft` (owner and admins), `owner` (also owner and admins), `invisible` (link only), or `public`
 - `asset_type`: `game`, `application`, `tool`, `mod`, `plugin`, `game_asset`, `dev_asset`, `rom`, `screensaver`, or `live_wallpaper`
 - `adult`: marks 18+ content (sexual content or nudity); hidden from search, recommendations and search engines
 - `indexable`: `false` keeps the store page out of search engines and AI crawlers
@@ -360,11 +368,11 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 
 | Tool | What it does |
 |------|--------------|
-| `buy_post` | Buy one patron post. Requires confirm_total_cents from the post price and a unique idempotency_key. Past the spending limit it returns approval_required. |
+| `buy_post` | Buy one patron post. Requires confirm_total_cents (the post price plus the 8% + $0.25 service fee and tax) and a unique idempotency_key. Past the spending limit it returns approval_required. |
 | `pledge` | Join a developer's patron tier from the wallet or by card. Past this agent's spending limit it returns approval_required. idempotency_key is required. |
 | `cancel_membership` | Stop renewing a patron membership. Access lasts until the period already paid for ends. |
 | `cancel_cash_out` | Cancel a cash-out that has not been sent and return it to the available balance. Waits for the account owner's approval. |
-| `set_payout_currency` | Choose usd or usdc for payouts. A new USDC address always asks the account owner. Waits for the account owner's approval. |
+| `set_payout_currency` | Website only: refused with `4083` over MCP. |
 | `request_refund` | Ask for a refund of one purchase (`purchase_uid`). Not listed on an account unless Blazium staff turned on MCP refunds for it. On every other account a refund is a human action on the Library page and the route answers `4084`. When it is on, the account owner approves each request. |
 | `get_refund_request` | Where a refund stands: the purchase, its refund window and the staff request. Same listing rule and `4084` as `request_refund`. |
 | `list_spare_copies` | Spare copies this account can send or redeem. |

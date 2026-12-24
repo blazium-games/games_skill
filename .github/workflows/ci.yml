@@ -13,6 +13,15 @@ jobs:
           python-version: "3.12"
       - name: Validate skills and marketplace paths
         run: python scripts/validate_packs.py
+      # Skill text is written in games_docs. docs-ref pins the commit that skills/ was copied from.
+      - name: Skills match games_docs
+        run: |
+          ref="$(tr -d '[:space:]' < docs-ref)"
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]]
+          git init -q "$RUNNER_TEMP/games_docs"
+          git -C "$RUNNER_TEMP/games_docs" fetch -q --depth 1 https://github.com/blazium-games/games_docs.git "$ref"
+          git -C "$RUNNER_TEMP/games_docs" checkout -q FETCH_HEAD
+          python scripts/sync_docs_skills.py "$RUNNER_TEMP/games_docs" --check
       - name: Verify committed installers match their sources
         run: |
           python scripts/sync_packs.py
