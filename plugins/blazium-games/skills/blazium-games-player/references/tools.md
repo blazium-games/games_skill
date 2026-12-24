@@ -111,7 +111,7 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 | `open_account_finish` | Returns the website page where the human finishes account setup, accepts changed terms, and sets up, replaces, or turns off an authenticator. An agent never sets up, replaces or turns off an authenticator. Terms, setup and the authenticator skip go through `accept_agreement`, `finish_account_setup`, `continue_account_setup` and `skip_authenticator` only when the person delegated them. |
 | `open_password_settings` | Returns the website page where the human changes the password. Never ask the human for the new password in the chat. |
 | `start_email_change` | Email a confirmation code for a new address. The human enters that code on the website. This tool does not confirm the change. |
-| `sign_out` | Sign this token's website session out. |
+| `sign_out` | Sign this connection out and end the key made for its sign-in. A saved key stays valid. |
 | `sign_out_everywhere` | Sign every session of this account out. Agent keys are not listed here; revoke those separately. |
 | `list_connections` | Sign-in accounts linked to this user. Passwords and access tokens are not returned. |
 | `start_connection` | Start linking GitHub, Discord, X, or Steam. Give the returned URL to the human. The human finishes it in the browser. |

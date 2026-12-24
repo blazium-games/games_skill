@@ -112,7 +112,7 @@ Other chauffeur commands:
 | Which game the key belongs to | `chauffeur info` |
 | Player bug reports | `chauffeur bugs`, `chauffeur bugs screenshot <uid>`, `chauffeur bugs log <uid>`, `chauffeur bugs pull <uid> [--with-crash]` |
 | Wait for a build's virus scan or new bug reports | `chauffeur events tail --event build.scanned`, `--event bug.created` or `--event crash.created` (prints each event as it arrives; `--json` for one JSON line each), `chauffeur events list --since 2h` |
-| Achievements, stats, funnels, presence writers | `chauffeur progress show`, `chauffeur progress apply --file progress.yml` |
+| Achievements, stats, funnels, presence writers | `chauffeur progress show`, `chauffeur progress apply --game <uid> --file progress.yml` (`apply` needs `BLAZIUM_BEARER_TOKEN` with `mcp:catalog.write`, not the deploy key) |
 | Item definitions and mint keys | `chauffeur items list\|create\|edit\|icon\|schema\|give\|set`, `chauffeur mint-key list\|create\|rename\|revoke` (the mint secret prints once) |
 | Scripted API and lobby packs | `chauffeur sapi init\|feature add\|logic add\|logics\|validate\|test\|dev\|publish\|pull\|call\|features\|feature`, `chauffeur lobby publish\|set\|data` (see `blazium-games-sapi` and `blazium-games-lobby-pack`) |
 | Patron tiers and posts (account token, not the deploy key) | `chauffeur patron status\|list\|tiers\|tier\|posts\|post` |
