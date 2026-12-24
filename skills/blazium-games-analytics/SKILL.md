@@ -28,30 +28,30 @@ You cannot choose a date range. Each number has the fixed period shown below, so
 ## 2. Periods
 
 - **30 days**: the last 30 days, up to now.
-- **Plan history**: as far back as the game's plan keeps data. Free is 45 days, Grow is 360 days and Scale is 5 years. `sapi.since` and `lobby.since` give the exact start. These are not all-time totals.
+- **Plan history**: as far back as the game's plan keeps data. Free is 45 days, Grow is 1 year and Scale is 5 years. `sapi.since` and `lobby.since` give the exact start. These are not all-time totals.
 - **All time**: no limit.
 
-There is no weekly total. For "this week", add up the last seven days of a `daily[]` list and say which days they are. `daily[]` counts all page actions, not visitors, and no field gives visitors per day. Say so, and offer the 30-day visitor number instead.
+There is no weekly total. For "this week", add up the last seven days of a `daily[]` list and say which days they are. `daily[]` counts store page views, not visitors, and no field gives visitors per day. Say so, and offer the 30-day visitor number instead.
 
-Days are UTC, written `YYYY-MM-DD`. A day with nothing is left out of every daily list, so read a missing day as 0, unless the block is marked `truncated`. The lists can be out of order. The first and the last day are not full days.
+Days are UTC, written `YYYY-MM-DD`. `daily[]`, `downloads.daily[]` and `plays.daily[]` have every day, with 0 for an empty one. Other daily lists leave an empty day out. In a block marked `truncated`, a missing day is unknown, not 0. The lists can be out of order. The first and the last day are not full days.
 
 ## 3. Fields
 
 | Field | Period | Meaning |
 |-------|--------|---------|
-| `last_30_days.views` | 30 days | Store page views |
+| `last_30_days.views` | 30 days | Store page views, without embedded widgets |
 | `last_30_days.unique_visitors` | 30 days | Distinct browser sessions that viewed the page |
 | `last_30_days.downloads` | 30 days | Downloads that went through |
-| `last_30_days.purchases` | 30 days | Paid purchases |
+| `last_30_days.purchases` | 30 days | Paid purchases and donations |
 | `last_30_days.earnings_cents` | 30 days | What the seller earned, in US cents, after refunds |
-| `last_30_days.players_active` | 30 days | Library players who played |
-| `funnel.visits`, `funnel.downloads`, `funnel.purchases` | 30 days | Page views, then downloads, then purchases |
-| `funnel.download_rate`, `funnel.purchase_rate` | 30 days | Downloads per view, and purchases per download, as a fraction (0.25 is 25%). Left out when there is nothing to divide by |
-| `daily[].day`, `daily[].count` | 30 days | All page actions per day, not only visits |
+| `last_30_days.players_active` | 30 days | Library players who played. A person who played two of the games counts once |
+| `funnel.visits`, `funnel.downloads`, `funnel.purchases` | 30 days | Page views, downloads from the store page (each signed-in player once, without the team) and purchases without donations. Totals for the same days, not one visitor's steps |
+| `funnel.download_rate`, `funnel.purchase_rate` | 30 days | Downloads per view, and purchases per download, as a ratio. The totals are not linked, so it is not a conversion rate and can be above 1. Left out when there is nothing to divide by |
+| `daily[].day`, `daily[].count` | 30 days | Store page views per day |
 | `total_views` | Plan history | Store page views (`visited` actions) |
-| `unique_visitors` | Plan history | Distinct browser sessions with any action |
+| `unique_visitors` | Plan history | Distinct browser sessions that viewed the page |
 | `country_breakdown.countries[].country`, `country_breakdown.countries[].count`, `country_breakdown.countries[].percent` | Plan history | Sessions per country. `percent` is text, such as `"38.2"`, and leaves out sessions with no known country |
-| `actions[].action`, `actions[].count` | Plan history | Page actions by name |
+| `actions[].action`, `actions[].count` | Plan history | Page actions by name. The embed action is a view of an embedded widget on another site |
 | `per_game[].visitors` | Plan history | Page **views**, not people. It equals `total_views` for one game |
 | `per_game[].views_30d`, `per_game[].unique_30d` | 30 days | Page views and distinct sessions |
 | `downloads.total`, `downloads.unique_users`, `downloads.anonymous` | 30 days | Downloads that went through, the signed-in accounts among them, and downloads with no account |
@@ -67,14 +67,14 @@ Days are UTC, written `YYYY-MM-DD`. A day with nothing is left out of every dail
 | `connections.sign_ins`, `connections.login_started`, `connections.abandoned`, `connections.by_provider` | Plan history | Player sign-ins finished, started and given up, and finished sign-ins by provider |
 | `connections.lobby_admitted`, `connections.lobby_refused`, `connections.lobby_failed` | Plan history | Lobby joins |
 | `connections.ice_sessions`, `connections.ice_denied`, `connections.signal_connections` | Plan history | Multiplayer connections. Every number in `connections` also has a 30-day twin, such as `connections.sign_ins_30d` |
-| `events[].name`, `events[].count`, `events[].unique_devices`, `events[].daily[].count` | Plan history | Custom events registered with `set_funnels`. Launch events such as `boot_ok` are never here |
+| `events[].name`, `events[].count`, `events[].unique_devices`, `events[].daily[].count` | Plan history | Funnel events registered with `set_funnels`. `complete` is `false` when the numbers could not be worked out. `get_event_results` has the fields and builds. Launch events such as `boot_ok` are never here |
 | `health.band`, `health.devices`, `health.boot_ok`, `health.crash_on_boot`, `health.median_session_seconds` | 30 days | Launch health of the stable build, counted in devices. It is updated about once an hour while launch events arrive, so a build that nobody launches keeps its last numbers. Left out when the build never had launch events. `get_build_health` has the newest 50 builds, with the time of each update |
 | `crashes_7d` | 7 days | Crash reports |
 | `reviews.count`, `reviews.enjoyed`, `reviews.quality_avg`, `reviews.unreplied` | All time | Player reviews |
 | `sapi.enabled`, `sapi.totals.calls`, `sapi.totals.errors`, `sapi.totals.refused`, `sapi.daily[].calls`, `sapi.logics[].logic` | Plan history | Scripted API use. `get_sapi_analytics` returns the same block |
 | `lobby.plan`, `lobby.totals.lobbies_created`, `lobby.totals.peak_players`, `lobby.totals.cap_rejected`, `lobby.daily[].joins` | Plan history | Lobby use, the plan and refusals at its limits. `get_lobby_analytics` returns the same block |
 
-`downloads.truncated`, `plays.truncated` or `events[].truncated` set to `true` means the report reached its row limit. The numbers in that block can be too low, and days can be missing from it. The mark on `events[]` covers all events together. Tell the user. `sapi` and `lobby` have a row limit too, but do not say when they reach it.
+`downloads.truncated` or `plays.truncated` set to `true` means the report reached its row limit. The numbers in that block can be too low, and days can be missing from it. Tell the user. `events[]`, `sapi` and `lobby` have no row limit. When `complete` is `false` in one of them, give the `reason` and do not report its numbers as 0.
 
 Analytics are aggregate. Individual visitors are not identifiable through the MCP.
 
@@ -84,11 +84,11 @@ Report in a few sentences, with the period of each number:
 
 - Views and unique visitors in the last 30 days
 - Top three countries with percentages (plan history)
-- The funnel: downloads compared with views, and purchases compared with downloads
+- The funnel: store page downloads and purchases beside views. Do not call the ratios conversion rates
 - Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts, for example). The answer does not say where refused attempts came from
 - One suggestion, such as improving the tagline if views are high but downloads are low
 
-For crash trends, use `blazium-games-debug-crash` instead. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
+For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
 
 ## Docs
 

@@ -93,7 +93,7 @@ Do not send `boot_ok` or `crash` launch events from a server. They describe a pl
 
 ## 3. Standard events (always add these)
 
-Every game should send the six standard events so its builds get a launch health band on the store page and new games can reach the Unheard of shelf. Add them without being asked whenever you wire crash reporting, and tell the user you did.
+Every game should send the six standard events so the developer gets a launch health band for each build. Add them without being asked whenever you wire crash reporting, and tell the user you did.
 
 | Event | When | Fields |
 |-------|------|--------|
@@ -107,6 +107,8 @@ Every game should send the six standard events so its builds get a launch health
 Send them to the events endpoint below with `"anonymous": true` and the same random `install_id` on every event: 16 random bytes as 32 lowercase hexadecimal characters, made after the player agrees and stored in `user://`. Clamp `ms` and `seconds` to their ranges: one invalid standard event refuses the whole request with `4158`.
 
 For Blazium and Godot, add an autoload (for example `res://autoload/blazium_events.gd`, registered in Project Settings > Autoload) that sends `session_start` in `_ready`, `boot_ok` after the first processed frame, `first_input` from `_input` once, and `session_end` on `NOTIFICATION_WM_CLOSE_REQUEST`, and exposes a `quit_game()` that sends `quit` and `session_end` before quitting. A complete script is in https://docs.blazium.games/docs/crash-reporting#standard-events. Use the same `app_id` and `build_id` as the crash reporter. For other engines, send the same events at the same moments.
+
+The store page, search and shelves count only launches of signed-in players who hold the game. If the game signs players in, also ask for a scoped token with the `events` audience, send it as `Authorization: Bearer`, and set `"anonymous": false` for players who agreed to that. See https://docs.blazium.games/docs/crash-reporting#launches-that-count-for-the-store.
 
 Ask before adding them if the game has no privacy policy or the user needs player consent for telemetry.
 
