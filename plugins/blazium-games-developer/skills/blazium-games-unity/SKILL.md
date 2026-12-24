@@ -14,7 +14,7 @@ Do not call `BlaziumApi.Init` and `BlaziumGameServer.Init` in the same process. 
 
 The public `ReportBug` method always sends the in-game report. An empty build id and an empty screenshot path omit those parts. The screenshot path check lives in the engine host, not in this package. The service redacts the log before storage.
 
-`record_standard_events` is one batch of launch events with zero times, not a hook for each moment. Item calls are forwarded to the library. The server still rejects `socket_item`, `unsocket_item`, `set_item_stats`, and `use_item` on a player session.
+`RecordStandardEvents` records `session_start`. `RecordEvent` takes a second argument with fields as a JSON object, which only a browser build can send today. Item calls are forwarded to the library. The server still rejects `socket_item`, `unsocket_item`, `set_item_stats`, and `use_item` on a player session.
 
 The native library's default host is BlaziumLauncher.
 

@@ -28,6 +28,7 @@ New to Blazium Games? Start with [blazium-games-get-started](skills/blazium-game
 | [blazium-games-crash-reporting](skills/blazium-games-crash-reporting/SKILL.md) | Send crashes and events from a game | [Crash reporting](https://docs.blazium.games/docs/crash-reporting), [Symbols](https://docs.blazium.games/docs/cli/symbols) |
 | [blazium-games-debug-crash](skills/blazium-games-debug-crash/SKILL.md) | Triage crashes and map them to code | [Reading crashes](https://docs.blazium.games/docs/crash-reporting#reading-crashes) |
 | [blazium-games-analytics](skills/blazium-games-analytics/SKILL.md) | Summarize page traffic and downloads | [Download analytics](https://docs.blazium.games/docs/download-analytics), [MCP reference](https://docs.blazium.games/docs/mcp/reference) |
+| [blazium-games-performance](skills/blazium-games-performance/SKILL.md) | Compare two builds, and find slow scenes and hardware | [Performance metrics](https://docs.blazium.games/docs/metrics), [MCP reference](https://docs.blazium.games/docs/mcp/reference#performance) |
 | [blazium-games-keys](skills/blazium-games-keys/SKILL.md) | Inspect and rotate MCP and deploy keys | [Access and keys](https://docs.blazium.games/docs/mcp/access-and-keys), [Permissions](https://docs.blazium.games/docs/legal/permissions) |
 | [blazium-games-module](skills/blazium-games-module/SKILL.md) | Private launcher host. Public engine games use `BlaziumGames` | Engine module `games_module` |
 | [blazium-games-plugin](skills/blazium-games-plugin/SKILL.md) | Godot addon for other engines | Public `games_plugin` |

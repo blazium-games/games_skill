@@ -68,6 +68,7 @@ A game on Blazium Games does not have to be made with the Blazium engine. The up
 | `blazium-games-crash-reporting` | [Crash reporting](https://docs.blazium.games/docs/crash-reporting) |
 | `blazium-games-debug-crash` | [Reading crashes](https://docs.blazium.games/docs/crash-reporting#reading-crashes) |
 | `blazium-games-analytics` | [Download analytics](https://docs.blazium.games/docs/download-analytics) |
+| `blazium-games-performance` | [Performance metrics](https://docs.blazium.games/docs/metrics) |
 | `blazium-games-keys` | [Access and keys](https://docs.blazium.games/docs/mcp/access-and-keys) |
 | `blazium-games-module` | Blazium engine module login, lobby, and ICE |
 | `blazium-games-plugin` | Godot addon `games_plugin` |

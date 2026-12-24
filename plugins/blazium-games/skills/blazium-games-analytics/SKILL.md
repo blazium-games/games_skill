@@ -88,7 +88,7 @@ Report in a few sentences, with the period of each number:
 - Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts, for example). The answer does not say where refused attempts came from
 - One suggestion, such as improving the tagline if views are high but downloads are low
 
-For crash trends, use `blazium-games-debug-crash` instead. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
+For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
 
 ## Docs
 
