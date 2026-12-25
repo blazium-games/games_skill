@@ -1,0 +1,23 @@
+{
+  "name": "blazium-games-player",
+  "version": "0.1.57",
+  "description": "Play on Blazium Games: search, reviews, friends, alpha or beta seats, and purchases inside a spending limit.",
+  "author": {
+    "name": "Blazium Games",
+    "url": "https://blazium.games"
+  },
+  "homepage": "https://docs.blazium.games",
+  "repository": "https://github.com/blazium-games/games_skill",
+  "license": "MIT",
+  "keywords": [
+    "blazium",
+    "blazium-games",
+    "skills"
+  ],
+  "displayName": "Blazium Games Player",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://docs.blazium.games",
+  "supportUrl": "https://github.com/blazium-games/support/issues",
+  "privacyPolicyUrl": "https://blazium.games/privacy-policy",
+  "termsOfServiceUrl": "https://blazium.games/terms-of-service"
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "blazium-games",
   "version": "0.1.57",
   "description": "Blazium Games developer and player skills, plus the developer and player MCP servers.",
@@ -14,7 +14,6 @@
     "blazium-games",
     "skills"
   ],
-  "displayName": "Blazium Games",
   "extensions": {
     "com.openai": {
       "interface": {
