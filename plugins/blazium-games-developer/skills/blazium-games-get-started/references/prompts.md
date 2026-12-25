@@ -11,6 +11,7 @@
 | `bootstrap_game` | `pitch`, `uid` (both optional) | Create or find a store page and read deploy info. `request_deploy_key` runs only when the human asked for a new key |
 | `setup_oauth_app` | `uid` | Register one sign-in application. If the owner must approve, no secret was issued. The person opens `confirm_url`, then retry with the same `idempotency_key` |
 | `review_oauth_apps` | `uid` | Report each sign-in application. Do not create, rotate, or delete on its own |
+| `instrument_game` | `uid` (required), optional `engine` | Inspect the project, propose a privacy-safe event list, register schemas with dry runs, validate samples, add tracking code, and verify test events arrive |
 | `watch_game_events` | `uid` (required), `events`, `delivery` (`poll`, `stream`, or `webhook`) | Choose events for a game and a delivery mode, then set it up with `events/poll`, `events/stream`, or `events/subscribe` |
 
 ## `bootstrap_game` steps

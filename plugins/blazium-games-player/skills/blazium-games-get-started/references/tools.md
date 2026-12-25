@@ -16,6 +16,12 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `decide_preview_application` | `uid`, `user_uid`, `username` (invite), `action` (`accept`, `decline`, `remove`, `grant`, or `invite`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `invite` grants a seat by username. `grant` gives that person ownership and waits for the account owner. A seat does not unlock the other sold channel |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
 | `get_game_analytics` | `uid`, optional `build` | | Store page views, visitors, downloads, browser plays, purchases, sign-ins, registered events, stable build health, Scripted API and lobby use. The periods are fixed (30 days, or the plan's history) and days are UTC. `build` limits only the registered events |
+| `query_analytics` | `uid`, `metrics`, optional `more_games`, `from`, `to`, `step`, `group_by`, `filters`, `compare_to`, `sort`, `limit`, `next` | | Numbers over dates you choose: players, retention, playtime, store visits, downloads, browser plays, sales and custom events. At most 200 rows, `next` reads on |
+| `query_retention` | `uid`, optional `days`, `rolling`, `cohort`, `from`, `to`, `group_by`, `filters`, `compare_to`, `next` | | How many new players came back 1, 3, 7, 14 or 30 days later |
+| `list_analytics_metrics` | | | The numbers `query_analytics` can answer |
+| `list_analytics_dimensions` | `uid`, optional `name`, `source`, `event`, `search`, `from`, `to`, `limit`, `offset` | | The fields that split or filter the numbers. With `name` the values of that field, most used first |
+| `get_analytics_coverage` | `uid` | | Which days have numbers, and how far back the plan shows |
+| `get_account_analytics` | optional `offset` | | Store numbers of all your games together, and per game |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
 | `set_achievements` | `uid`, `achievements` | mcp:catalog.write | Replaces the achievement list |
 | `get_stats` | `uid` | | Integer stats, op, and writers |
@@ -27,6 +33,15 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `set_event_definitions` | `uid`, `definitions`, `confirm_remove` | mcp:analytics.write | Replaces the list. Refuses to remove an event that `confirm_remove` does not name |
 | `restore_event_definitions` | `uid`, `version_uid`, `confirm` | mcp:analytics.write | Shows what an earlier version changes. `confirm` restores it |
 | `get_event_results` | `uid`, `event_name`, `days`, `build`, `origin` | mcp:analytics.read | Counts by day and build, numbers of each field, and events that did not fit |
+| `list_event_schemas` | `uid` | mcp:analytics.read | Custom event schemas, built-in event catalog (`builtin_events`), field types, aggregations, and storage usage |
+| `list_event_references` | `uid`, optional `entity_type` | mcp:analytics.read | Registered reference entities (items, levels, enemies) and storage usage |
+| `upsert_event_schema` | `uid`, `event_name`, `fields`, optional `description`, `enabled`, `warn_only`, `aggregations`, `confirm` | mcp:analytics.write | Safely adds or updates one schema; `confirm: false` runs a dry-run preview first, `confirm: true` saves |
+| `delete_event_schema` | `uid`, `event_name`, optional `confirm` | mcp:analytics.write | Safely removes one schema; `confirm: false` runs a dry-run preview first, `confirm: true` deletes |
+| `set_event_references` | `uid`, `references`, optional `dry_run` | mcp:analytics.write | Upserts up to 500 reference entities with names, categories, optional https `image_url`, and attributes |
+| `list_recent_events` | `uid`, optional `event`, `build`, `platform`, `session`, `origin`, `test_only`, `own_first`, `sent_via`, `from`, `to`, `limit`, `before` | mcp:analytics.read | Newest stored analytics events, filtered by event, build, session, or test runs |
+| `get_event_refusals` | `uid`, optional `days`, `build`, `origin`, `kind` | mcp:analytics.read | Refused events and telemetry batches with reasons, typo suggestions, and fixes |
+| `validate_events` | `uid`, `events`, optional `build_id`, `writer`, `partial` | mcp:analytics.read | Dry-run checks 1 to 100 sample events without saving or counting refusals |
+| `check_analytics_setup` | `uid` | mcp:analytics.read | App id, builds, last event/session/test run, SDK version, refusals, and `missing_steps` |
 | `get_presence_writers` | `uid` | | Who may set the short presence status |
 | `set_presence_writers` | `uid`, `writers` | mcp:catalog.write | Replaces that list |
 | `list_server_keys` | `uid` | | Game server key names, prefixes, roles, scopes and last use. No secrets |
@@ -68,15 +83,16 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_deploy_key` | `uid`, `idempotency_key` | write | Creating a new deploy key replaces the previous one. Uploads that used the old key stop working. Returns both values once, after the project owner approves. The access token can be copied later from the Deploy keys tab. The secret cannot |
 | `list_channels` | `uid` | | Channel pointers (stable, beta, dev, custom), expiry, beta subscribers, and history |
 | `promote_build` | `uid`, `channel`, `build_id`, `expires_in_hours`, `idempotency_key` | write | Point a channel at a clean build. `stable` waits for the human's approval |
-| `rollback_channel` | `uid`, `channel` | write | Move a channel back to its previous build |
+| `rollback_channel` | `uid`, `channel`, `app` | write | Move one app's channel back to its previous build. `app` is needed when several apps are on the channel: `main` or the app id from `list_channels`. `stable` waits for the human's approval |
 | `list_crash_groups` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Crash groups by cause, most recently seen first, up to 100 a page (`next_page`), with status, counts per build and a sample crash id |
 | `get_crash_group` | `uid`, `group` | `mcp:crash.read` | One group: status, frames, builds, assignee, note, history and `revision` |
+| `list_script_errors` | `uid`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Script errors that did not end the game, by place, with the stack, counts per build and runs. Not part of any crash number |
 | `update_crash_group` | `uid`, `group`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |
 | `list_metrics` | `uid` | `mcp:analytics.read` | Performance metrics with units, and the scenes and GPU families you can filter by |
 | `query_metrics` | `uid`, `metric`, `statistic`, `step`, `group_by`, `build`, filters, `next` | `mcp:analytics.read` | One metric over time, at most 100 points a page |
 | `compare_builds` | `uid`, `build_a`, `build_b`, `metrics`, filters | `mcp:analytics.read` | Launch health, metrics and new crash groups of two builds |
 | `find_performance_issues` | `uid`, `metric`, `worst`, `build`, filters | `mcp:analytics.read` | Worst scenes, GPU families and single windows |
-| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `webhooks`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. The signing key is never returned by `get_crash_reporter` and is not the bug reporter key |
+| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `web_errors`, `webhooks`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. `web_errors` is a separate switch: the browser player asks players for error reports. The signing key is never returned by `get_crash_reporter` and is not the bug reporter key |
 | `get_build_provenance` | `uid`, `file_uid` | | Uploader, deploy key reference, upload time, checksum, and scan history of a file |
 | `list_reviews` | `uid`, `unreplied`, `page` | | Player reviews with the summary (enjoyed, quality average and counts, would play with friends) |
 | `reply_to_review` | `uid`, `review_uid`, `text` | write | Public reply to a review; empty text removes it |
@@ -132,7 +148,7 @@ The same feed as `events/list`, `events/poll`, `events/stream`, `events/subscrib
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
 | `list_event_subscriptions` | optional `uid` | | This account's webhook subscriptions: event, game, callback host, agent, last delivery, active. Never a callback URL or secret |
-| `list_game_events` | `uid`, optional `event` (`bug.created`, `crash.created`, `sale.completed`, `refund.created`, `review.created`, `application.created`, `build.scanned`), `cursor` | the event's read scope | The `events/poll` answer for one game. No cursor starts from now; pass the returned `cursor` next time |
+| `list_game_events` | `uid`, optional `event` (`analytics.first_event`, `bug.created`, `crash.created`, `sale.completed`, `refund.created`, `review.created`, `application.created`, `build.scanned`), `cursor` | the event's read scope | The `events/poll` answer for one game. No cursor starts from now; pass the returned `cursor` next time |
 | `revoke_event_subscription` | `sub_id` | | Stops one webhook subscription. `events/subscribe` makes a new one |
 
 ## Tools, mods and press

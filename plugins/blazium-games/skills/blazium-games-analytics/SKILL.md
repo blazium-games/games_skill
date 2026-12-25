@@ -23,7 +23,7 @@ Summarize store page traffic, downloads and plays for one game.
 1. Resolve the game with `list_games` if the user did not give a `uid`.
 2. Call `get_game_analytics` with `uid` (or read `blazium-games://games/{uid}/analytics`). Pass `build` only to limit `events[]` to one build. It changes no other number.
 
-You cannot choose a date range. Each number has the fixed period shown below, so name that period with every number you report.
+In `get_game_analytics` you cannot choose a date range. Each number has the fixed period shown below, so name that period with every number you report. For any other period, a comparison, a split by country or build, or player numbers such as retention, use section 4.
 
 ## 2. Periods
 
@@ -31,7 +31,7 @@ You cannot choose a date range. Each number has the fixed period shown below, so
 - **Plan history**: as far back as the game's plan keeps data. Free is 45 days, Grow is 1 year and Scale is 5 years. `sapi.since` and `lobby.since` give the exact start. These are not all-time totals.
 - **All time**: no limit.
 
-There is no weekly total. For "this week", add up the last seven days of a `daily[]` list and say which days they are. `daily[]` counts store page views, not visitors, and no field gives visitors per day. Say so, and offer the 30-day visitor number instead.
+There is no weekly total here. `daily[]` counts store page views, not visitors. For "this week" or for visitors per day, use section 4.
 
 Days are UTC, written `YYYY-MM-DD`. `daily[]`, `downloads.daily[]` and `plays.daily[]` have every day, with 0 for an empty one. Other daily lists leave an empty day out. In a block marked `truncated`, a missing day is unknown, not 0. The lists can be out of order. The first and the last day are not full days.
 
@@ -47,6 +47,7 @@ Days are UTC, written `YYYY-MM-DD`. `daily[]`, `downloads.daily[]` and `plays.da
 | `last_30_days.players_active` | 30 days | Library players who played. A person who played two of the games counts once |
 | `funnel.visits`, `funnel.downloads`, `funnel.purchases` | 30 days | Page views, downloads from the store page (each signed-in player once, without the team) and purchases without donations. Totals for the same days, not one visitor's steps |
 | `funnel.download_rate`, `funnel.purchase_rate` | 30 days | Downloads per view, and purchases per download, as a ratio. The totals are not linked, so it is not a conversion rate and can be above 1. Left out when there is nothing to divide by |
+| `sales_visible`, `sales_hidden_reason` | Now | `sales_visible` is false for a team member who is not the owner or a manager, and for a key without `mcp:read` or `mcp:money`. Purchases and earnings are then null, not 0. Tell the person the reason |
 | `daily[].day`, `daily[].count` | 30 days | Store page views per day |
 | `total_views` | Plan history | Store page views (`visited` actions) |
 | `unique_visitors` | Plan history | Distinct browser sessions that viewed the page |
@@ -76,9 +77,30 @@ Days are UTC, written `YYYY-MM-DD`. `daily[]`, `downloads.daily[]` and `plays.da
 
 `downloads.truncated` or `plays.truncated` set to `true` means the report reached its row limit. The numbers in that block can be too low, and days can be missing from it. Tell the user. `events[]`, `sapi` and `lobby` have no row limit. When `complete` is `false` in one of them, give the `reason` and do not report its numbers as 0.
 
+`failed_blocks` names each of `events`, `sapi` and `lobby` that could not be loaded. It is empty when all are fine. The numbers of a named block are unknown, even where they read 0. Say that they could not be loaded, and use the other blocks as usual.
+
 Analytics are aggregate. Individual visitors are not identifiable through the MCP.
 
-## 4. Summarize
+## 4. Questions about any period
+
+1. Call `list_analytics_metrics` when you do not know the name of a number. Common names are `active_players`, `new_players`, `sessions`, `playtime`, `purchases`, `earnings` and `events`. `earnings` is what the developer gets, in cents.
+2. Call `list_analytics_dimensions` with `uid` for the fields that split or filter, and with `name` for the values of one field, such as a build or an event name.
+3. Call `query_analytics` with the dates. The end day is the first day that is not counted. Take the step "total" for one number over the whole period.
+
+For "how many players come back", call `query_retention`. Split it by `platform` to compare Windows with Linux. For all games together, call `get_account_analytics`. When a number is missing, `get_analytics_coverage` says which days have numbers.
+
+"New players and day 1 retention by country, December against November" is one call: the metrics `new_players` and `retention_day_1`, the dates 2026-12-01 to 2027-01-01, the step "total", split by `country`, compared with 2026-11-01..2026-12-01.
+
+Read the answer with care:
+
+- `notes` says what to tell the person. Pass it on.
+- An answer has at most 200 rows. When it has `next`, call again with the same arguments and `next` before you add anything up.
+- A value of `null` is not known. It is never 0. With `enough_data` set to `false` there were too few players for a ratio.
+- With `complete` set to `false` a part is still missing. Report `reason` when it is there.
+- With `limited_by_plan` set to `true` the plan shows a shorter period than you asked for. Report the dates in the answer and the first allowed day.
+- A player is one install, or one signed-in account when the game sends no install id. The same person on two devices is two players.
+
+## 5. Summarize
 
 Report in a few sentences, with the period of each number:
 
@@ -88,7 +110,7 @@ Report in a few sentences, with the period of each number:
 - Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts, for example). The answer does not say where refused attempts came from
 - One suggestion, such as improving the tagline if views are high but downloads are low
 
-For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
+For setting up, validating, and verifying custom or built-in analytics events end to end, use the `instrument_game` prompt with `check_analytics_setup`, `list_event_schemas`, `upsert_event_schema`, `set_event_references`, `validate_events`, `list_recent_events`, `get_event_refusals`, and the `analytics.first_event` event feed. For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
 
 ## Docs
 
