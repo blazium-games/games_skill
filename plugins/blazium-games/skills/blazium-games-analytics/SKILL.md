@@ -47,6 +47,7 @@ Days are UTC, written `YYYY-MM-DD`. `daily[]`, `downloads.daily[]` and `plays.da
 | `last_30_days.players_active` | 30 days | Library players who played. A person who played two of the games counts once |
 | `funnel.visits`, `funnel.downloads`, `funnel.purchases` | 30 days | Page views, downloads from the store page (each signed-in player once, without the team) and purchases without donations. Totals for the same days, not one visitor's steps |
 | `funnel.download_rate`, `funnel.purchase_rate` | 30 days | Downloads per view, and purchases per download, as a ratio. The totals are not linked, so it is not a conversion rate and can be above 1. Left out when there is nothing to divide by |
+| `sales_visible`, `sales_hidden_reason` | Now | `sales_visible` is false for a team member who is not the owner or a manager, and for a key without `mcp:read` or `mcp:money`. Purchases and earnings are then null, not 0. Tell the person the reason |
 | `daily[].day`, `daily[].count` | 30 days | Store page views per day |
 | `total_views` | Plan history | Store page views (`visited` actions) |
 | `unique_visitors` | Plan history | Distinct browser sessions that viewed the page |
@@ -109,7 +110,7 @@ Report in a few sentences, with the period of each number:
 - Downloads by source, and refusals worth fixing (many `payment_required` or `sign_in_required` attempts, for example). The answer does not say where refused attempts came from
 - One suggestion, such as improving the tagline if views are high but downloads are low
 
-For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
+For setting up, validating, and verifying custom or built-in analytics events end to end, use the `instrument_game` prompt with `check_analytics_setup`, `list_event_schemas`, `upsert_event_schema`, `set_event_references`, `validate_events`, `list_recent_events`, `get_event_refusals`, and the `analytics.first_event` event feed. For crash trends, use `blazium-games-debug-crash` instead. For performance numbers or to compare two builds, use `blazium-games-performance`. To be told about each new crash or bug report as it arrives rather than reading totals, subscribe to `crash.created` and `bug.created` (see `blazium-games-crash-reporting`).
 
 ## Docs
 
