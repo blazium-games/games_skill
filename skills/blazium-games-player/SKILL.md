@@ -6,13 +6,13 @@ license: MIT
 
 # Blazium Games: Player
 
-The player server acts for one player. It sees the account, wallet, and library, and with `player:buy` it can top up and buy within the human's spending limit. It never touches game pages, builds, or keys; those need the developer server (`blazium-games`, see [get-started](../blazium-games-get-started/SKILL.md)).
+The player server acts for one player. It sees the account, wallet, and library, and with `player:buy` it can top up and buy within the human's spending limit. It never touches game pages, builds, or keys; those need the developer server (`blazium-games`, see `blazium-games-get-started`).
 
 ## Invoke This Skill When
 
 - "Connect my Blazium Games account as a player", "set up the Blazium Games player server"
 - "What games do I own on Blazium Games?", "how much can this agent spend?"
-- Before [purchases](../blazium-games-purchases/SKILL.md) when the player server isn't connected
+- Before `blazium-games-purchases` when the player server isn't connected
 
 ## 1. Connect
 
@@ -35,9 +35,9 @@ The player server acts for one player. It sees the account, wallet, and library,
 
 | The human wants to | Do |
 |---|---|
-| Buy, donate, or top up | [purchases](../blazium-games-purchases/SKILL.md) |
+| Buy, donate, or top up | `blazium-games-purchases` |
 | See what they own | `get_library` |
-| Payouts or earnings | The player server has none: a player has a balance for top-ups and purchases, and no earnings, payouts or cash-out. A developer account collects money on the developer server (Stripe USD, Stripe Crypto up to 45 business days, Direct Solana up to 45 business days, or PayPal up to 14 business days). Never enter anyone's payment details yourself |
+| Payouts or earnings | The player server has none: a player has a balance for top-ups and purchases, and no earnings, payouts or cash-out. A developer account collects money on the developer server (Stripe USD, Direct Solana up to 45 business days, or PayPal up to 14 business days). Never enter anyone's payment details yourself |
 | Something to play, and they haven't said what | `get_shelf` with `tonight`, `unheard_of` when they want something new, or `browser_playable` when they can't install anything, before a wide `recommend` |
 | Something to play right now | `recommend` with what they told you (`minutes`, `party_size`, `intent` in their words, `like_uid`, `os`). Give each pick with its `reasons` and `cautions`; don't add reasons of your own. If the results are empty, relay the `hint` and ask for one more constraint |
 | Why a game was or wasn't suggested | `why_this` with the same inputs; its `blockers` say what kept it out |
@@ -57,7 +57,7 @@ The player server acts for one player. It sees the account, wallet, and library,
 | Follow newer builds | `set_channel` (`stable`, `alpha`, or `beta`), then `install_build`. One call replaces the other follow. This switches builds. It does not join a listing. A seat does not unlock the other sold channel |
 | Join or leave an alpha or beta listing | `apply_preview` joins or applies. `leave_preview` drops the seat. A preview seat is not ownership. A review waits until they own it, and they can still buy. Guide: https://docs.blazium.games/docs/storefront/alpha-beta |
 | Play a game | `launch_game`, then give them the `blazium://game/<uid>` link. BlaziumLauncher runs on Windows and Linux and listens on port 39220. Hand over `blazium://` links. If they ask for the installer, use `blazium-games-launcher` and do not fetch the file yourself. `blazium://buy/<uid>` opens the store page and does not install. Game chat is IRC on `irc.blazium.online` port 6697 |
-| Download a game they own or a free game | Step 5 (Download) of [purchases](../blazium-games-purchases/SKILL.md) |
+| Download a game they own or a free game | Step 5 (Download) of `blazium-games-purchases` |
 | Hear about a paid purchase, a decided approval, a friend request, or an update to a library game | When `initialize` lists `io.modelcontextprotocol/events`: `events/poll` (start with `cursor: null`) or `events/stream` for `purchase.completed`, `approval.decided`, `friend.request`, or `library.game_updated`. Needs `player:read`. Answer a friend request only when they ask |
 
 ## Errors

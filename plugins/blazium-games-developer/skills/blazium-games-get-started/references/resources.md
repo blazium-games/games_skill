@@ -14,6 +14,7 @@ JSON resources return JSON. `{uid}` accepts a game uid or vanity name. `ui://` r
 | `ui://blazium-games/analytics.html` | `analytics` | Number tiles, daily line charts and tables for one game |
 | `ui://blazium-games/sales.html` | `sales` | Sales, and a price form that saves when the human clicks |
 | `ui://blazium-games/crashes.html` | `crashes` | Crash reports and a private download link |
+| `ui://blazium-games/performance.html` | `performance` | Performance: two builds side by side, the worst scenes and moments, and one metric over time |
 | `ui://blazium-games/bugs.html` | `bugs` | Bug tickets, status buttons, and the log |
 | `ui://blazium-games/builds.html` | `builds` | Builds, virus scans, build health, and the browser player choice |
 | `ui://blazium-games/reviews.html` | `reviews` | Player reviews and a public reply that saves when the human clicks |

@@ -16,18 +16,27 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `decide_preview_application` | `uid`, `user_uid`, `username` (invite), `action` (`accept`, `decline`, `remove`, `grant`, or `invite`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `invite` grants a seat by username. `grant` gives that person ownership and waits for the account owner. A seat does not unlock the other sold channel |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
 | `get_game_analytics` | `uid`, optional `build` | | Store page views, visitors, downloads, browser plays, purchases, sign-ins, registered events, stable build health, Scripted API and lobby use. The periods are fixed (30 days, or the plan's history) and days are UTC. `build` limits only the registered events |
-| `query_analytics` | `uid`, `metrics`, optional `more_games`, `from`, `to`, `step`, `group_by`, `filters`, `compare_to`, `sort`, `limit`, `next` | | Numbers over dates you choose: players, retention, playtime, store visits, downloads, browser plays, sales and custom events. At most 200 rows, `next` reads on |
-| `query_retention` | `uid`, optional `days`, `rolling`, `cohort`, `from`, `to`, `group_by`, `filters`, `compare_to`, `next` | | How many new players came back 1, 3, 7, 14 or 30 days later |
+| `query_analytics` | `uid`, `metrics`, optional `more_games`, `from`, `to`, `step`, `group_by`, `filters`, `segment`, `compare_to`, `sort`, `limit`, `next` | | Numbers over dates you choose: players, retention, playtime, store visits, downloads, browser plays, sales and custom events. At most 200 rows, `next` reads on |
+| `query_retention` | `uid`, optional `days`, `rolling`, `cohort`, `from`, `to`, `group_by`, `filters`, `segment`, `compare_to`, `next` | | How many new players came back 1, 3, 7, 14 or 30 days later |
+| `query_cohorts` | `uid`, optional `from`, `to`, `group_by`, `column`, `last_column`, `value`, `event`, `start_event`, `return_event`, `view`, `filters`, `segment`, `limit`, `offset` | | Follow groups of players from their start, by date, first build, country, platform or source: who came back, sessions, playtime, revenue or an event for each player |
 | `list_analytics_metrics` | | | The numbers `query_analytics` can answer |
 | `list_analytics_dimensions` | `uid`, optional `name`, `source`, `event`, `search`, `from`, `to`, `limit`, `offset` | | The fields that split or filter the numbers. With `name` the values of that field, most used first |
 | `get_analytics_coverage` | `uid` | | Which days have numbers, and how far back the plan shows |
+| `compare_games` | optional `from`, `to`, `limit`, `offset` | | All your games side by side, with the change since the period before |
 | `get_account_analytics` | optional `offset` | | Store numbers of all your games together, and per game |
+| `get_analytics_alerts` | `uid` | | Alerts about player numbers, which are open, and the weekly report |
+| `set_analytics_alerts` | `uid`, optional `rules`, `no_events`, `retention_drop`, `refused_events`, `email_owner` | | Change the alerts. `rules` is the whole list |
+| `set_weekly_report` | `uid`, `email` or `discord` | | Turn the weekly report on or off |
 | `get_achievements` | `uid` | | Achievement definitions and writers |
 | `set_achievements` | `uid`, `achievements` | mcp:catalog.write | Replaces the achievement list |
 | `get_stats` | `uid` | | Integer stats, op, and writers |
 | `set_stats` | `uid`, `stats` | mcp:catalog.write | Replaces the stat list |
-| `get_funnels` | `uid` | | Registered analytics events and writers |
-| `set_funnels` | `uid`, `funnels` | mcp:catalog.write | Replaces the funnel list |
+| `get_funnels` | `uid` | | Legacy name for allowed custom events and writers |
+| `set_funnels` | `uid`, `funnels` | mcp:catalog.write | Legacy name for replacing allowed custom events (works on Free plan too) |
+| `list_funnels` | `uid` | mcp:analytics.read | Lists built-in (`builtin:first_session`, `builtin:store_to_play`) and saved multi-step ordered conversion funnels |
+| `query_funnel` | `uid`, `funnel_uid` or `steps`, optional `order_mode`, `window_seconds`, `count_unit`, `from`, `to`, `origin`, `build`, `country`, `platform`, `first_build`, `segment`, `breakdown`, `compare_builds` | mcp:analytics.read | Runs an ordered funnel query with exact numerator/denominator rates, drop-off, time between steps, breakdowns, and build comparison |
+| `create_funnel` | `uid`, `name`, `steps`, optional `description`, `order_mode`, `window_seconds`, `count_unit` | mcp:analytics.write | Saves a custom ordered conversion funnel (2 to 10 steps) |
+| `delete_funnel` | `uid`, `funnel_uid`, `confirm` | mcp:analytics.write | Deletes a saved custom funnel definition |
 | `get_event_definitions` | `uid` | mcp:analytics.read | Custom analytics events, their fields and the last ten versions |
 | `set_event_definition` | `uid`, `event_name`, `fields`, `warn_only`, `aggregations` | mcp:analytics.write | Adds or changes one event |
 | `set_event_definitions` | `uid`, `definitions`, `confirm_remove` | mcp:analytics.write | Replaces the list. Refuses to remove an event that `confirm_remove` does not name |
@@ -42,6 +51,28 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_event_refusals` | `uid`, optional `days`, `build`, `origin`, `kind` | mcp:analytics.read | Refused events and telemetry batches with reasons, typo suggestions, and fixes |
 | `validate_events` | `uid`, `events`, optional `build_id`, `writer`, `partial` | mcp:analytics.read | Dry-run checks 1 to 100 sample events without saving or counting refusals |
 | `check_analytics_setup` | `uid` | mcp:analytics.read | App id, builds, last event/session/test run, SDK version, refusals, and `missing_steps` |
+| `get_level_report` | `uid`, `from`, `to`, `days`, `build`, `compare_build`, `country`, `platform`, `world`, `origin` | mcp:analytics.read | Per-level completions, fails, drop-offs, win share, attempts, time to win, score spread, and two-build comparison |
+| `get_ad_report` | `uid`, `from`, `to`, `days`, `build`, `country`, `platform`, `network`, `ad_type`, `placement`, `origin`, `source` | mcp:analytics.read | Ad impressions, fill share, CTR, reward share, failure reasons, and separate estimated ad revenue by network, format, placement, and platform |
+| `query_analytics_histogram` | `uid`, `of` (`playtime`, `sessions`, `earnings` or `event_field`), optional `event`, `field`, `from`, `to`, `filters`, `segment` (for `playtime` and `sessions`) | mcp:analytics.read | How a number is spread over players, buyers or events, with the average, the middle value and the share of the top tenth. Earnings need the owner or a manager |
+| `list_player_groups` | `uid` | mcp:analytics.read | The ready-made and saved groups of players, with rules, size and time. Send the uid of one as `segment` to `query_analytics`, `query_analytics_histogram`, `query_funnel`, `query_retention` or `query_cohorts` |
+| `set_player_group` | `uid`, optional `group_uid`, `name`, `rules` | mcp:analytics.write | Saves a group of players by rules, or changes one |
+| `delete_player_group` | `uid`, `group_uid`, `confirm` | mcp:analytics.write | Deletes a saved group for everybody. Ask first |
+| `start_analytics_export` | `uid`, optional `from`, `to`, `format`, `event`, `build_id`, `origin` | mcp:analytics.write | Makes a file with every event of the days you choose. The events never appear in the answer |
+| `get_analytics_export_status` | `uid`, `export_uid` | mcp:analytics.read | State and size of an export, and once it is done a private download link that works for 15 minutes |
+| `list_analytics_exports` | `uid` | mcp:analytics.read | The latest exports, and a warning when old events will soon be deleted |
+| `list_experiments` | `uid`, optional `status` | mcp:analytics.read | The A/B tests of a game with goal, versions and state |
+| `get_experiment_results` | `uid`, `experiment_uid` | mcp:analytics.read | Players and goal for each version, the difference from the normal version with its certainty, and how many players are still missing |
+| `create_experiment` | `uid`, `name`, `goal_metric`, `variants`, and optional limits and dates | mcp:analytics.write | Saves a test, and starts it with `start_now`. Send `dry_run: true` first, then `confirm: true`. A test on prices is refused |
+| `promote_experiment_winner` | `uid`, `experiment_uid`, `winning_variant`, optional `note` | mcp:analytics.write | Ends a test and makes a version the normal setting for everybody. Send `dry_run: true` first, then `confirm: true` |
+| `list_saved_analytics` | `uid` | mcp:analytics.read | The saved charts and dashboards you may see, and the four ready-made dashboards |
+| `get_analytics_view` | `uid`, `view_uid`, optional `from`, `to` | mcp:analytics.read | The numbers of a saved chart now. At most 200 rows. `notes` says what to tell the person |
+| `get_analytics_dashboard` | `uid`, `dashboard_uid` | mcp:analytics.read | The charts of a dashboard in their order, with size and question, and its `revision` |
+| `set_analytics_view` | `uid`, optional `view_uid`, `name`, `chart`, `shared`, `metrics` or `histogram`, `days` or `from` and `to`, `step`, `group_by`, `filters`, `segment`, `compare_to`, `limit` | mcp:analytics.write | Saves a chart, or changes one with `view_uid`. What is left out stays, but `metrics` or `histogram` replaces the whole question |
+| `set_analytics_dashboard` | `uid`, `name`, `shared`, `items`, optional `dashboard_uid` with `revision` | mcp:analytics.write | Makes a dashboard, or replaces the name, charts and order of one. An old `revision` is refused |
+| `delete_analytics_view` | `uid`, `view_uid`, `confirm` | mcp:analytics.write | Deletes a saved chart, also from every dashboard, and ends its public link |
+| `delete_analytics_dashboard` | `uid`, `dashboard_uid`, `confirm` | mcp:analytics.write | Deletes a dashboard. Its charts stay saved |
+| `revoke_analytics_public_link` | `uid`, `view_uid` | mcp:analytics.write | Takes back the public link of a chart. A person makes one on the website |
+| `get_economy_report` | `uid`, `from`, `to`, `days`, `build`, `country`, `platform`, `currency`, `source`, `origin` | mcp:analytics.read | Per-currency and item earned/spent/held totals, reference names/images, lifecycle & level splits, exploit warnings, and typo hints (informational only) |
 | `get_presence_writers` | `uid` | | Who may set the short presence status |
 | `set_presence_writers` | `uid`, `writers` | mcp:catalog.write | Replaces that list |
 | `list_server_keys` | `uid` | | Game server key names, prefixes, roles, scopes and last use. No secrets |
@@ -86,8 +117,13 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `rollback_channel` | `uid`, `channel`, `app` | write | Move one app's channel back to its previous build. `app` is needed when several apps are on the channel: `main` or the app id from `list_channels`. `stable` waits for the human's approval |
 | `list_crash_groups` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Crash groups by cause, most recently seen first, up to 100 a page (`next_page`), with status, counts per build and a sample crash id |
 | `get_crash_group` | `uid`, `group` | `mcp:crash.read` | One group: status, frames, builds, assignee, note, history and `revision` |
-| `list_script_errors` | `uid`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Script errors that did not end the game, by place, with the stack, counts per build and runs. Not part of any crash number |
-| `update_crash_group` | `uid`, `group`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |
+| `list_script_errors` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Script errors that did not end the game, by place, with the stack, counts per build and runs. Not part of any crash number |
+| `get_script_error` | `uid`, `error` | `mcp:crash.read` | One script error: stack, builds, systems, status, assignee, note, history and `revision` |
+| `update_script_error` | `uid`, `error`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |
+| `update_crash_group` | `uid`, `group`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note`, `origin` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note, or corrects who sent the reports. Only when the person asks |
+| `list_classes` | none | account | Teacher status, schools and classes, with what each class allows AI tools to read |
+| `get_class_status` | `class` | account | Projects and milestones of one class by team. Needs `ai_rule` `allowed` |
+| `get_class_reports` | `class` | account | Open crash groups and bug tickets of one class. Needs `ai_rule` `diagnose` or `allowed` |
 | `list_metrics` | `uid` | `mcp:analytics.read` | Performance metrics with units, and the scenes and GPU families you can filter by |
 | `query_metrics` | `uid`, `metric`, `statistic`, `step`, `group_by`, `build`, filters, `next` | `mcp:analytics.read` | One metric over time, at most 100 points a page |
 | `compare_builds` | `uid`, `build_a`, `build_b`, `metrics`, filters | `mcp:analytics.read` | Launch health, metrics and new crash groups of two builds |
@@ -182,7 +218,7 @@ MCP never uploads files: builds, symbols and store images go through the chauffe
 
 ## Account and payments
 
-Amounts are integer US cents. Agents pay only from the stored balance, and only after the human approves the quoted total. Workflow: [blazium-games-purchases](../../blazium-games-purchases/SKILL.md).
+Amounts are integer US cents. Agents pay only from the stored balance, and only after the human approves the quoted total. Workflow: `blazium-games-purchases`.
 
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
@@ -209,11 +245,11 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | `list_approvals` | optional `status` | account | Your approvals with who decided each (`owner`, `agent` or `staff`) |
 | `start_payout_setup` | none | account, money | Returns the Earnings page (`/dashboard/earnings`) where the human starts Stripe payout setup. Developer accounts only |
 | `get_payout_dashboard_link` | none | account, money | Returns the same Earnings page. The human opens the Express dashboard from there (`4095` before setup) |
-| `cash_out` | `amount_cents` (at least 2500), optional `method` (`stripe`, `stripe_crypto`, `solana`, `paypal`, `crypto`) | account, money | Cashes out available earnings to the account's own payout method. PayPal can take up to 14 business days and crypto (`stripe_crypto`, `solana`, legacy `crypto`) up to 45 business days; Stripe USD is processed on weekdays from 8:00am to 5:00pm Pacific. Waits for the owner's approval and the owner is emailed. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale |
+| `cash_out` | `amount_cents` (at least 2500), optional `method` (`stripe`, `solana`, `paypal`) | account, money | Cashes out available earnings to the account's own payout method. PayPal can take up to 14 business days and `solana` up to 45 business days; Stripe USD is processed on weekdays from 8:00am to 5:00pm Pacific. Waits for the owner's approval and the owner is emailed. Sale earnings can be cashed out once that sale's refund window ends, 7 days after the sale |
 | `get_payout_methods` | none | account, read | Stripe (`payouts_ready`), Stripe Crypto (`stripe_crypto`), Direct Solana (`solana`), PayPal (enabled, masked email), legacy crypto, default method, and `can_charge`. Any one ready method satisfies the payment requirement |
 | `set_paypal_payouts` | `enabled`, `email` | account, money | Turns PayPal payouts on or off and sets the PayPal email. Up to 14 business days. Asks the owner first |
 | `set_solana_payouts` | `enabled`, `address` | account, money | Turns direct Solana USDC payouts on (off by default) and sets the Solana address. Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
-| `set_stripe_crypto_payouts` | `enabled`, optional `chain`, `address` | account, money | Turns Stripe Crypto USDC payouts on and sets target chain/address. Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
+| `set_stripe_crypto_payouts` | `enabled`, optional `chain`, `address` | account, money | **Not available at the moment** (`5032`). Turns Stripe Crypto USDC payouts on and sets target chain/address. Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
 | `set_crypto_payouts` | `enabled`, `chain`, `address` | account, money | Legacy USDC payout setting (off by default). Saved once only (a change gets `4083`), 48-business-hour payout hold on any change, up to 45 business days. Asks the owner first |
 | `get_patron_status` | `developer` (optional) | read | The caller's patron memberships. No card data |
 | `list_patrons` | `page` (optional) | read | Patrons of this developer |
@@ -235,7 +271,7 @@ Payout tools need `mcp:write` or `mcp:money`.
 
 ## Scripted API
 
-Full reference: [Scripted API](../../../docs/scripted-api.md). MCP never uploads a pack; `chauffeur sapi publish` does, with the game's deploy key. Turning it on, activating a pack, deleting a secret, and a real `reset_sapi_data` wait for the owner's approval.
+Full reference: [Scripted API](https://docs.blazium.games/docs/scripted-api). MCP never uploads a pack; `chauffeur sapi publish` does, with the game's deploy key. Turning it on, activating a pack, deleting a secret, and a real `reset_sapi_data` wait for the owner's approval.
 
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
@@ -256,13 +292,25 @@ Full reference: [Scripted API](../../../docs/scripted-api.md). MCP never uploads
 | `list_sapi_schedules` | `uid` | | Scheduled logic, its cron and channel, and recent runs |
 | `get_sapi_pack_files` | `uid`, optional `checksum` (64 characters, `active` or `latest`), `channel` | | The files of a stored pack with sizes and which are tests. Read-only |
 | `get_sapi_file` | `uid`, `path`, optional `checksum`, `channel` | | The source of one file in a stored pack, so you can inspect the live scripts. Edit locally with `chauffeur sapi pull`, then `chauffeur sapi publish` |
-| `get_sapi_features` | `uid` | | Each [feature and capability](../../../docs/scripted-api-features.md): enabled or not, what it needs, its plan, whether it is sensitive, and the link where the owner turns one on |
+| `get_sapi_features` | `uid` | | Each [feature and capability](https://docs.blazium.games/docs/scripted-api-features): enabled or not, what it needs, its plan, whether it is sensitive, and the link where the owner turns one on |
 | `get_sapi_feature_history` | `uid` | | Who turned features on or off, and from where (dashboard, CLI, MCP, staff or migration) |
 | `enable_sapi_feature` | `uid`, `feature`, `with_dependencies` | | Turns one feature on for a game you own. Needs feature management on (`manage_sapi_features`). A feature that needs others is refused unless `with_dependencies` is true. A sensitive feature (economy, items, inbox, lobby) returns `approval_required`: approve it with `approve_request`, then retry with the same `idempotency_key`. The owner is emailed. Owner only: an admin or a deploy key cannot |
 | `manage_sapi_features` | `uid`, `dry_run` | | Turns on feature management for a game that still runs every feature. What it already uses stays on; `dry_run` lists it. Owner only |
 | `disable_sapi_feature` | `uid`, `feature`, optional `cascade` | | Turns one feature off. Refused while an enabled feature needs it, unless `cascade` is true. Covered by `mcp:catalog.write` |
 | `get_sapi_analytics` | `uid` | | Calls, errors, refusals (storage, rate, run budget, feature off) and latency per day and per logic |
 | `get_sapi_audit` | `uid`, optional `limit`, `before` | | Every change to the Scripted API (packs, settings, features, data, config, secrets, staff stops) with who made it, newest first. Follow `next_before` for older entries |
+
+## Remote config
+
+Typed settings delivered to clients without sign-in (`GET /api/v1/public/config`), built on Scripted API public config. Write calls require a `dry_run=true` preview before calling again with `dry_run=false` and `confirm=true`, and refuse secret-like keys or values.
+
+| Tool | Inputs | Access | What it does |
+|------|--------|--------|--------------|
+| `get_remote_config` | `uid`, optional `include_history`, `limit` (1-50, default 20) | | Draft, live snapshot, version metadata, and optionally recent published versions |
+| `set_remote_config` | `uid`, `settings`, optional `dry_run`, `confirm`, `publish`, `note` | write | Validates and updates the remote config draft (typed settings, targeting rules, schedules). Preview with `dry_run=true`, then save with `dry_run=false` and `confirm=true` (and optional `publish=true`). Refuses secret-like values. Covered by `mcp:catalog.write` |
+| `publish_remote_config` | `uid`, optional `dry_run`, `confirm`, `note` | write | Publishes the saved draft into a new live version. Preview with `dry_run=true`, then pass `dry_run=false` and `confirm=true`. Covered by `mcp:catalog.write` |
+| `rollback_remote_config` | `uid`, optional `target_version`, `dry_run`, `confirm`, `note` | write | Rolls back live remote config in one step to the previous version (`target_version` omitted or `0`) or a chosen historical version. Preview with `dry_run=true`, then pass `dry_run=false` and `confirm=true`. Covered by `mcp:catalog.write` |
+
 ## Lobby data
 
 The store of games_slobby, separate from the Scripted API's data and with the same shape. Free has a small quota; Grow and Scale have more. A real `reset_lobby_data` waits for the owner's approval, as does deleting a lobby secret.
