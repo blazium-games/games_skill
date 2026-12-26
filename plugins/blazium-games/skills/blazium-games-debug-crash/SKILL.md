@@ -31,9 +31,9 @@ If a call is refused with code 4086, do not try again or look for another way. T
 
 ## 1. Find the crash
 
-1. Call `list_crash_groups` with the game `uid`. Each group is one cause (top stack frames, or the crash message and platform before a stackwalk), most recently seen first (up to 100 a page, follow `next_page`), with its `status`, counts per build and a `sample_crash_id`. Pass `status` `open` or `regressed` to leave out the fixed and ignored ones, and `sort` `count` for the largest first. `total` and `counts` cover every page. `player_count` and `internal_count` split a group into reports from players and from testing and servers. Pass `origin` `player` to see only what players hit. Counts are reports, not players.
+1. If the question is whether crashes went up, call `get_crash_overview` first. It compares the last days with the days before. If the game has no crashes at all, `get_crash_setup` says which part never worked. Otherwise call `list_crash_groups` with the game `uid`. Each group is one cause (top stack frames, or the crash message and platform before a stackwalk), most recently seen first (up to 100 a page, follow `next_page`), with its `status`, counts per build and a `sample_crash_id`. Pass `status` `open` or `regressed` to leave out the fixed and ignored ones, and `sort` `count` for the largest first or `installs` for the most widespread. `search` finds text in the title and the top lines of the stack. `total` and `counts` cover every page. `player_count` and `internal_count` split a group into reports from players and from testing and servers. Pass `origin` `player` to see only what players hit. `count` is reports and `installs` is how many copies of the game they came from. `reports_without_install` do not name one.
 2. A group with reports only from the newest build may be new in that build, or that build may simply be the one people play. `compare_builds` lists the groups that only the newer of two builds has. `regressed` means it was marked fixed and came back in a later release.
-3. Pick the crash the user named, or the `sample_crash_id` of the group with the highest count. `list_game_crashes` lists individual reports when you need more than the sample.
+3. Pick the crash the user named, or the `sample_crash_id` of the group with the highest count. `list_game_crashes` lists individual reports when you need more than the sample. If a player sent a support code such as `3F9A-01BC`, pass it as `code`. If reports seem to be missing, `get_crash_usage` says whether a daily limit refused them. When the answer of `get_crash` has `session_recorded`, pass its `session_id` to `get_play_session` to see what happened in that run before the crash.
 4. If the game keeps running and there is no crash, call `list_script_errors`. It lists the places in scripts that failed, with the stack and counts per build. Release exports made with the official templates leave most script errors out, so an empty list does not prove there were none. `get_script_error` reads one with its history.
 5. Call `list_bug_tickets` and follow `next_page` for the player's side: what they were doing, in their words. A ticket with an attached dump or log has a `crash_id` you can read like any other crash. `request_bug_screenshot` returns a link. `get_bug_log` returns one page; call it again with `next_offset`. Saving the files is `chauffeur bugs pull <uid>`, and `--with-crash` also saves the linked crash.
 6. When the user wants to catch the next one as it happens, watch `crash.created` and `bug.created` on the events feed (`events/poll` or `events/stream`, or the `watch_game_events` prompt) and read each new id with `get_crash` or `get_bug_ticket`.
@@ -48,7 +48,10 @@ Call `get_crash` with `uid` and `crash_id`. Key fields:
 | `user_message` | What the player said they were doing |
 | `has_dump`, `has_log`, `has_stack` | Which artifacts can be downloaded |
 | `analysis` | Server-side analysis, if already run |
-| `metadata` | Reporter metadata (engine version, custom fields) |
+| `crashed_at`, `timestamp` | When the game crashed, and when the report arrived |
+| `scene` | Where the player was |
+| `metadata` | Reporter metadata. `context` has the hardware, tags and `breadcrumbs`, the steps before the crash. `uptime_ms` minus `at_ms` is how long before |
+| `truncated` | Parts that were too long and are shortened or missing |
 
 Call `get_game_build` with the `build_id` to get the version and channel.
 

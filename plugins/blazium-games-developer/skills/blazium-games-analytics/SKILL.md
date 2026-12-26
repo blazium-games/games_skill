@@ -1,6 +1,6 @@
 ---
 name: blazium-games-analytics
-description: Read and summarize Blazium Games analytics for one game, including store page views, unique visitors, countries, downloads, browser plays, purchases, sign-ins, registered events, build health and hosted services. Use when the user asks how their game page is doing, for traffic numbers, or for an analytics summary.
+description: Read and summarize Blazium Games analytics for one game, including store page views, unique visitors, countries, downloads, browser plays, purchases, sign-ins, registered events, build health and hosted services. Also change remote config settings, and create and read A/B tests. Use when the user asks how their game page is doing, for traffic numbers, for an analytics summary, or to change or test a setting of a live game.
 license: MIT
 ---
 
@@ -13,6 +13,7 @@ Summarize store page traffic, downloads and plays for one game.
 - "How is my game page doing?", "how many visitors did I get?"
 - "Which countries are my players from?"
 - The user runs the `analytics_summary` prompt
+- "Change the start gold without a new build", "which version works better?"
 
 ## Prerequisites
 
@@ -113,7 +114,21 @@ To add an alert, read the list, add one rule and send the whole list with `set_a
 
 `set_weekly_report` turns the weekly report on or off. Turn it on only when the person asks for it.
 
-## 6. Summarize
+## 6. Remote config and A/B tests
+
+Remote config changes a setting for players who already have the game. The game must read that setting in its code. An A/B test gives players different values at random and compares the versions.
+
+- **Read:** `get_remote_config` has the draft and the live values. `list_experiments` has the tests of a game, and `get_experiment_results` compares the versions of one test.
+- **Change:** `set_remote_config` saves a draft, and `publish_remote_config` makes it live for players. `rollback_remote_config` goes back to an earlier version.
+- **Test:** `create_experiment` saves a test, and starts it only with `start_now`. `promote_experiment_winner` ends it and makes one version the normal setting for everybody.
+
+Before each change, call the tool with `dry_run: true` and show the preview. Send `confirm: true` only when the person agrees, because publishing, starting a test and choosing a winner reach players.
+
+When you report a result, say how many players each version has and how certain the difference is. While players are missing, say that it is too early to tell, and do not name a winner. If the split is not as planned, look for the cause first.
+
+Only players who agreed to usage events are in a test. A test on prices is refused, and you cannot allow it. Never put a key or a password into a setting: every player can read it.
+
+## 7. Summarize
 
 Report in a few sentences, with the period of each number:
 
@@ -128,4 +143,6 @@ For setting up, validating, and verifying custom or built-in analytics events en
 ## Docs
 
 - https://docs.blazium.games/docs/download-analytics
+- https://docs.blazium.games/docs/analytics/remote-config
+- https://docs.blazium.games/docs/analytics/ab-tests
 - https://docs.blazium.games/docs/mcp/reference
