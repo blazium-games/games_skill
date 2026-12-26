@@ -96,7 +96,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `verify_connect_host` | `uid`, `host_id` | — | Check the DNS TXT record for a saved outbound connect host and mark it verified. Needs mcp:build.write |
 | `remove_connect_host` | `uid`, `host_id` | — | Remove a saved outbound connect host from the browser player. Needs mcp:build.write |
 | `set_host_fetch` | `uid`, `build_id`, `enabled` | `rotate` | Turns on, turns off, or rotates the file URL a host uses to download one web build. TikTok, Douyin, WeChat, YouTube, Reddit, Newgrounds, CrazyGames, Poki, Meta, and GameDistribution can have one. Discord, Telegram, Steam, GOG, Epic, and itch do not. The player server does not return this URL |
-| `list_game_crashes` | `uid`, optional `group`, `build_id`, `origin`, `since`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
+| `list_game_crashes` | `uid`, optional `group`, `build_id`, `origin`, `since`, `code`, `same_install_as`, `scene`, `country`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
 | `get_crash` | `uid`, `crash_id` | | One crash with metadata, analysis, and stack availability |
 | `get_crash_stack` | `uid`, `crash_id`, optional `offset` | | One page (16 KiB at most) of a crash's stackwalk as text; follow `next_offset` |
 | `request_crash_download` | `uid`, `crash_id`, `kind` (`dump`, `log`, or `stack`; default `dump`) | | Private download URL valid for 1 hour |
@@ -115,8 +115,14 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `list_channels` | `uid` | | Channel pointers (stable, beta, dev, custom), expiry, beta subscribers, and history |
 | `promote_build` | `uid`, `channel`, `build_id`, `expires_in_hours`, `idempotency_key` | write | Point a channel at a clean build. `stable` waits for the human's approval |
 | `rollback_channel` | `uid`, `channel`, `app` | write | Move one app's channel back to its previous build. `app` is needed when several apps are on the channel: `main` or the app id from `list_channels`. `stable` waits for the human's approval |
-| `list_crash_groups` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Crash groups by cause, most recently seen first, up to 100 a page (`next_page`), with status, counts per build and a sample crash id |
+| `list_crash_groups` | `uid`, `search`, `assignee`, `status`, `build_id`, `os`, `origin`, `scene`, `country`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Crash groups by cause, most recently seen first, up to 100 a page (`next_page`), with status, counts per build and a sample crash id |
 | `get_crash_group` | `uid`, `group` | `mcp:crash.read` | One group: status, frames, builds, assignee, note, history and `revision` |
+| `list_crash_installs` | `uid`, `group`, `build_id`, `since`, `page`, `limit` | `mcp:crash.read` | The installations one group affects, newest first |
+| `get_crash_overview` | `uid`, `days`, `build_id`, `os`, `scene`, `origin` | `mcp:crash.read` | Crashes of the last 7, 14 or 30 days against the days before, with the largest, new and returned groups |
+| `get_crash_setup` | `uid` | `mcp:crash.read` | Which parts of crash reporting have worked, and what was refused in the last week |
+| `get_crash_usage` | `uid` | `mcp:crash.read` | Crash reports of the last 24 hours against the daily limits, and refused reports with the reason |
+| `list_play_sessions` | `uid`, optional `ending`, `build_id`, `version`, `platform`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Runs of the game, how each ended, and the share without a crash. Empty while Blazium records no sessions |
+| `get_play_session` | `uid`, `session` | `mcp:crash.read` | One run with its crashes, and with its events (`mcp:analytics.read`) and bug reports (`mcp:bugs.read`), in order. Empty while Blazium records no sessions |
 | `list_script_errors` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Script errors that did not end the game, by place, with the stack, counts per build and runs. Not part of any crash number |
 | `get_script_error` | `uid`, `error` | `mcp:crash.read` | One script error: stack, builds, systems, status, assignee, note, history and `revision` |
 | `update_script_error` | `uid`, `error`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |
