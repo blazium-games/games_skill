@@ -21,7 +21,7 @@ Register a build, upload its files, and keep the returned `build_id` for crash r
 - A store page exists. If not, run `blazium-games-store-page` first
 - The game owner's email is verified. Uploads for an unverified owner fail with code `4096`. Check with `get_account` (`email_verified`); if needed, call `request_email_code`, ask the human for the code, and call `verify_email`. A game admin cannot verify for the owner
 - Run `game_setup_walkthrough` before you build or upload. It lists the failing listing checks (cover, thumbnail, at least four screenshots, a 50-character tagline and description, taxonomy), the image limits, and `developer_ready`. Fix those first, because a page only goes public after `validate_listing` has no errors, and an upload does not fix a listing
-- chauffeur: `npm install -g @blazium-games/cli`. The command is `chauffeur`. It is not BlaziumLauncher. The CDN zip is still valid at `https://cdn.blazium.online/tools/chauffeur/<platform>/latest/archive/default` where `<platform>` is `windows-amd64`, `linux-amd64`, `linux-arm64`, `darwin-arm64`, or `darwin-amd64`. The zip contains the `chauffeur` binary and a `VERSION` file
+- chauffeur: `npm install -g @blazium-games/cli` (Node.js 18 or newer). The command is `chauffeur`. It is not BlaziumLauncher. npm checks the package's integrity hash. Pin an exact version in CI. On a machine without Node.js, download the zip for that version by hand from the [install page](https://docs.blazium.games/docs/cli#install), and compare its SHA-256 with the `archive` value for the platform in the `checksums.json` file of the same `@blazium-games/cli` version before you unpack it. Do not run a download that does not match
 
 A browser pack is `os=web` and `arch=wasm32` with `web_engine`, `web_version`, and `web_variant`. A plain page is `web`, `"1"`, and `custom`. Phaser is `phaser`, the version you ship, and `browser`. Quote `web_version`. The play origin injects `blazium-sdk.js`. Leave that file out of the zip. A `web` or `phaser` pack may name `https` and `wss` on `blazium.games` or `blazium.online`, that game's verified and grandfathered connect hosts, the staff services it turned on, and the fixed `http://www.w3.org` namespace strings. `chauffeur addfiles` refuses any other URL, and a page that reads the play session, before it zips the files or registers the build. A URL that exists only inside a JavaScript, CSS, or HTML comment is not that refusal. A scanned text file may be up to 4 MiB. The play session stays in the `HttpOnly` cookie. The page cannot read it, and the document does not contain it. Free is 1 host, Grow is 5, and Scale is 10. A staff service does not use a slot. The page may call `/blazium/token` for a lobby or Scripted API token. That token is not the play session. A Phaser pack is play-only: visitors and the launcher do not download it. See `blazium-games-web-sdk`.
 
@@ -48,11 +48,11 @@ Otherwise **warn first**: Creating a new deploy key replaces the previous one. U
 
 The request waits for approval. The owner has 6 hours to decide, and you then have 6 hours to retry the call. When you act for the person (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), approve it in band: call `approve_request` with the `approval_id` from the response's `approval_uid` (the response's `next_step` has the exact call), then retry `request_deploy_key` with the same `idempotency_key`. `expires_in_seconds` says how long is left to approve, and `retry_within_seconds` how long you have after that. Approve only what the person asked for. The access token is `BLAZIUM_ACCESS_TOKEN`, sent as `X-Access-Token`. It can be copied later from the Deploy keys tab. The secret is `BLAZIUM_SECRET_KEY`, sent as `X-Secret-Key`. It cannot be shown again. A deploy key has no expiry date. It works until it is replaced or deleted, or the admin who created it leaves the project.
 
-Tell the user to store the access token and the secret as CI values (for example GitHub Actions secrets named `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY`) or in their shell environment. Keep both values in a CI secret store, a password manager, your shell environment, or a gitignored `.env` file. Never write them to a temp file, a log, or a committed file. Do not repeat them after they are stored, and don't pass the secret with `--secret` (other processes can see it).
+Tell the user to store the access token and the secret in a CI secret store (for example GitHub Actions secrets named `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY`) or a password manager. Never write them to a temp file, a log, or a committed file. Do not repeat them after they are stored, and don't pass the secret with `--secret` (other processes can see it). Do not list or print environment variables, or search the machine for keys. If chauffeur says a value is missing, ask the user to set it.
 
 ## 3a. Upload with chauffeur (recommended)
 
-chauffeur reads `BLAZIUM_ACCESS_TOKEN` and `BLAZIUM_SECRET_KEY` from the environment (or `--access` and `--secret-stdin`). `chauffeur info` confirms which game the key belongs to.
+chauffeur signs in with the game's deploy key and sends it only to the Blazium Games API and upload service over HTTPS. On a workstation, pass the access token with `--access` and pipe the secret from a password manager to `--secret-stdin`. In CI, give the two secrets to the chauffeur steps only, as in the workflow below. `chauffeur info` confirms which game the key belongs to. See https://docs.blazium.games/docs/cli/authentication
 
 `chauffeur addfiles` is the one upload step. It creates the build record when none exists, so `chauffeur build` is only needed first when you want the build's changelog or video. If you run it first, give `addfiles` the same `version`, `os`, `arch`, and `channel`. Otherwise the upload creates a second build and the first one stays empty. `chauffeur build` prints that reminder. A build on the `stable` channel stays private until `promote_build` (or the website) points the stable channel at it, so an upload alone does not make it live.
 
@@ -173,29 +173,35 @@ name: Deploy to Blazium Games
 on:
   push:
     tags: ["v*"]
+permissions:
+  contents: read
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      BLAZIUM_ACCESS_TOKEN: ${{ secrets.BLAZIUM_ACCESS_TOKEN }}
-      BLAZIUM_SECRET_KEY: ${{ secrets.BLAZIUM_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Install chauffeur
-        run: |
-          curl -fsSL -o chauffeur.zip https://cdn.blazium.online/tools/chauffeur/linux-amd64/latest/archive/default
-          unzip -o chauffeur.zip chauffeur && chmod +x chauffeur
+        run: npm install -g @blazium-games/cli@0.1.64
       - name: Register build
-        run: ./chauffeur build --asset build.yml --os linux --arch x86_64 --json > build.json
+        env:
+          BLAZIUM_ACCESS_TOKEN: ${{ secrets.BLAZIUM_ACCESS_TOKEN }}
+          BLAZIUM_SECRET_KEY: ${{ secrets.BLAZIUM_SECRET_KEY }}
+        run: chauffeur build --asset build.yml --os linux --arch x86_64 --json > build.json
       # Export your game into ./export/linux here, with the build_id from build.json
       # (jq -r '.builds[0].build_id' build.json) in the crash reporter settings.
+      - name: List the files to upload
+        run: chauffeur setfiles --version "${GITHUB_REF_NAME#v}" --os linux --arch x86_64 --files ./export/linux
       - name: Upload files and symbols
-        run: |
-          ./chauffeur setfiles --version "${GITHUB_REF_NAME#v}" --os linux --arch x86_64 --files ./export/linux
-          ./chauffeur addfiles --asset addfiles.yml --symbols ./symbols
+        env:
+          BLAZIUM_ACCESS_TOKEN: ${{ secrets.BLAZIUM_ACCESS_TOKEN }}
+          BLAZIUM_SECRET_KEY: ${{ secrets.BLAZIUM_SECRET_KEY }}
+        run: chauffeur addfiles --asset addfiles.yml --symbols ./symbols
 ```
 
-`build.yml` must use the tag's version without the `v`. For several platforms use a matrix, and for GitLab CI see https://docs.blazium.games/docs/cli/ci
+The deploy key reaches only the two steps that call the API. `0.1.64` is an example pin; check the current release with `npm view @blazium-games/cli version` and update it on purpose. `build.yml` must use the tag's version without the `v`. For several platforms use a matrix, and for GitLab CI see https://docs.blazium.games/docs/cli/ci
 
 ## 5. Hand off to crash reporting
 

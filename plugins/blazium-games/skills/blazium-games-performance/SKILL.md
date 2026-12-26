@@ -28,8 +28,9 @@ Call `compare_builds` with `uid`, `build_a` (the older build) and `build_b` (the
 | `health` | Per build: `devices`, `crash_free_rate`, `boot_ok`, `crash_on_boot`, `median_session_seconds`. `change` is `build_b` minus `build_a` |
 | `performance.metrics[]` | Per metric: `value`, `windows`, `samples` and `devices` for both builds, then `verdict` and `change_percent` |
 | `crashes_only_in_b` | Crash groups with reports from `build_b` and none from `build_a` |
+| `script_errors_only_in_b` | Script errors with reports from `build_b` and none from `build_a` |
 | `unavailable` | Parts that this key may not read, with the scope that is missing |
-| `not_measured` | What the answer does not cover: script errors and crash-free sessions |
+| `not_measured` | What the answer does not cover: crash-free sessions |
 
 `verdict` is `higher`, `lower`, `no_clear_change` (less than 10%) or `not_enough_data`. Higher is worse for a time such as `frame_time`, and better for `fps`.
 

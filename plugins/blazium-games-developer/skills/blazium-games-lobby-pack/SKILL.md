@@ -79,7 +79,7 @@ end)
 
 - `r.error` is one of `bad_url`, `dns_failed`, `blocked_address`, `timeout`, `too_large`, `redirect`, `tls_failed`, `unavailable`. A non-2xx answer sets `r.ok = false` and `r.status`, with no `r.error`.
 - The call itself raises `http_disabled`, `not_declared`, `bad_value`, `over_plan_limit` or `rate_limited` (also `not_available`, `feature_disabled`, `busy`). Wrap it in `pcall` when a refusal must not fail the callback.
-- Per plan, third-party calls per callback are 2 on Free, 4 on Grow, 8 on Scale. Per hour: 120, 5,000, 50,000. Timeout: 3 s, 5 s, 8 s. Response body: 64 KiB, 256 KiB, 1 MiB. Internal calls (`sapi.call`, `sapi.read`) per callback are 16, 64, 256, and per hour 20,000, 500,000, 5,000,000. The internal counts are only logged for now.
+- Per plan, third-party calls per callback are 2 on Free, 4 on Grow, 8 on Scale. Per hour: 120, 5,000, 50,000. Timeout: 3 s, 5 s, 8 s. Response body: 64 KiB, 256 KiB, 1 MiB. Internal calls (`sapi.call`, `sapi.read`) per callback are 16, 64, 256, and per hour 20,000, 500,000, 5,000,000. A call over an internal number raises `over_plan_limit` (per callback) or `rate_limited` (per hour) and is not sent.
 - Never put a secret in the pack or in a payload: use `secrets.get` with `"secrets"` in `uses`. Use `.invalid` placeholder hosts in examples.
 
 ## Examples and tests

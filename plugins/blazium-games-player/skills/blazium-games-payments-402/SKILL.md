@@ -1,6 +1,6 @@
 ---
 name: blazium-games-payments-402
-description: Pay over HTTP 402 using Machine Payments Protocol (MPP) and x402 V2, manage Solana Payment Channels (session/upto), configure Stripe Crypto and Direct Solana USDC developer payouts (45-business-day SLA), and meter Scripted API endpoints. Use when setting up agentic payments, chauffeur pay/channels/solana/payouts, or HTTP 402 checkout flows on Blazium Games.
+description: Pay over HTTP 402 using Machine Payments Protocol (MPP) and x402 V2, manage Solana Payment Channels (session/upto), configure Direct Solana USDC developer payouts (45-business-day SLA), and meter Scripted API endpoints. Use when setting up agentic payments, chauffeur pay/channels/solana/payouts, or HTTP 402 checkout flows on Blazium Games.
 license: MIT
 ---
 
@@ -39,9 +39,10 @@ On the developer server (`blazium-games` with `mcp:write` or `mcp:money`) or via
 | Rail | Setup | Arrival SLA | Notes |
 | --- | --- | --- | --- |
 | **Stripe USD** (`stripe`) | Stripe Express onboarding | Weekdays 8am–5pm Pacific | US bank transfers |
-| **Stripe Crypto** (`stripe_crypto`) | `set_stripe_crypto_payouts` + Stripe onboarding | Up to **45 business days** | Multi-chain USDC via Stripe; 48-business-hour payout hold on any change |
 | **Direct Solana** (`solana`) | `set_solana_payouts` (address) | Up to **45 business days** | Direct SPL USDC; deducts Solana gas/ATA fee; 48-business-hour payout hold on any change |
 | **PayPal** (`paypal`) | `set_paypal_payouts` (email) | Up to **14 business days** | Manual staff dispatch |
+
+Stripe Crypto (`set_stripe_crypto_payouts`) is not available at the moment and answers `5032`. Do not offer it.
 
 Every cash-out (`cash_out` / `chauffeur payouts cash-out`) waits 64 business hours before dispatch and always requires account owner approval.
 

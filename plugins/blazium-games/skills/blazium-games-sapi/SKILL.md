@@ -85,7 +85,7 @@ Do not write these ten features from scratch. Copy a base script, then adapt it.
 | Internal calls (`api.call`, `lobby.*`) per request | 16 | 64 | 256 |
 | Internal calls per hour | 20,000 | 500,000 | 5,000,000 |
 
-Internal calls are counted apart from third-party calls. They are only logged for now, so do not rely on that. `api.call` and `lobby.call` chains stop at 4 levels, and a chain can end with `4324` `deadline_exceeded`. Every other limit (data, rate, time, memory, schedules, boards, logs) is in https://docs.blazium.games/docs/scripted-api-reference#limits. The same third-party and internal numbers apply to lobby scripts (`system.http_request`, `sapi.call`, `sapi.read`).
+Internal calls are counted apart from third-party calls. A call over an internal number raises `over_plan_limit` (per request) or `rate_limited` (per hour) and is not sent. `api.call` and `lobby.call` chains stop at 4 levels, and a chain can end with `4324` `deadline_exceeded`. Every other limit (data, rate, time, memory, schedules, boards, logs) is in https://docs.blazium.games/docs/scripted-api-reference#limits. The same third-party and internal numbers apply to lobby scripts (`system.http_request`, `sapi.call`, `sapi.read`).
 
 ## Test, then publish
 

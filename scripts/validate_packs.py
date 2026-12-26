@@ -15,6 +15,18 @@ PORTABLE_FIELDS = {"$schema", "name", "version", "description", "author", "homep
                    "keywords", "extensions"}
 # The Claude directory blocks a README under 40 words, code blocks excluded.
 README_MIN_WORDS = 60
+# Skills are installed one by one, so a relative link that leaves the skill folder leads nowhere.
+# GitHub Copilot's directory refuses packs with such links.
+RELATIVE_LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|[#/])([^)\s#]+)")
+
+
+def outside_links(skill: Path) -> list[str]:
+    found = []
+    for path in sorted(skill.rglob("*.md")):
+        for target in RELATIVE_LINK.findall(path.read_text(encoding="utf-8")):
+            if not (path.parent / target).resolve().is_relative_to(skill.resolve()):
+                found.append(f"{path.relative_to(skill.parent).as_posix()}: {target} leaves the skill folder")
+    return found
 
 
 def front_matter(path: Path) -> dict:
@@ -118,6 +130,7 @@ def main() -> int:
             meta = front_matter(skill_md)
             if meta.get("name") != skill:
                 errors.append(f"{skill}: name is {meta.get('name')!r}")
+            errors.extend(line for line in outside_links(skill_md.parent) if line not in errors)
             if not meta.get("description"):
                 errors.append(f"{skill}: missing description")
         plugin_json = ROOT / "plugins" / name / "plugin.json"
