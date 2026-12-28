@@ -30,7 +30,7 @@ payment = {
 }
 ```
 
-When set, `games_sapi` returns HTTP `402` with MPP + x402 V2 challenges until verified and injects `x-payment-protocol`, `x-payment-network`, `x-payment-amount-cents`, `x-payment-payer`, `x-payment-channel-id`, and `x-payment-tx` into `req.headers`.
+When set, `games_sapi` returns HTTP `402` with MPP + x402 V2 challenges until verified and injects `x-payment-verified`, `x-payment-price-cents`, `x-payment-protocol`, `x-payment-channel` (payment channels only), `x-payment-method`, and `x-payment-ref` (all other payments) into `req.headers`.
 
 ## 3. Developer Crypto Payout Rails (45 Business Days)
 
