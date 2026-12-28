@@ -2,6 +2,8 @@
 
 All tools call the Blazium Games API on behalf of the connected user. `uid` accepts a game uid or its vanity name. Tools marked **account** need an account-level token (a project token gets `4030`); tools marked **write** need `mcp:write` or the narrower write scope for that tool's group. Buying, wallet, and library are only on the player server at `https://mcp.blazium.games/player`. A developer token that purchases or tops up gets `4034`.
 
+A preview does not save changes. If a removal needs confirmation, show the caller the exact item and scope first. Only set `confirm` after the caller agrees. A reply with `approval_required` means the change is still pending. Wait for the designated owner and retry the same request. Report success only when the service confirms the change.
+
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
 | `get_profile` | none | account | Authenticated user profile |
@@ -11,7 +13,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_lobby` | `uid` | | Lobby settings and published packs: enabled, relay or scripted, TURN, the active checksum, and pack history |
 | `set_lobby` | `uid` (required), `enabled`, `lobby_type` (`relay` or `scripted`), `ice_enabled` | write | Only the fields you pass change |
 | `create_game` | `name` and `idempotency_key` (required), `tagline`, `description`, `visibility`, `status`, `asset_type`, `vanity_name`, `adult`, `indexable`, `parent` | account, write | Create a store page. A new page is `draft`, indexable unless `indexable` is `false`, and `status` defaults to `prototype`. Tools, mods and plugins need a `parent` before they can go public. Needs developer mode on the account (`4105`). The response includes `next_step`, which points to `game_setup_walkthrough` |
-| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `sell_alpha`, `sell_beta`, `alpha_price_cents`, `beta_price_cents`, `alpha_applications`, `beta_applications`, `alpha_auto_join`, `beta_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. Each channel has sell access, allow applications, and join without approval |
+| `update_game` | `uid` (required), `name`, `tagline`, `description`, `visibility`, `status`, `preview_auto_join`, `sell_alpha`, `sell_beta`, `alpha_price_cents`, `beta_price_cents`, `alpha_access_only`, `beta_access_only`, `alpha_for_buyers`, `beta_for_buyers`, `alpha_credit_paid`, `beta_credit_paid`, `alpha_applications`, `beta_applications`, `alpha_auto_join`, `beta_auto_join`, `asset_type`, `adult`, `indexable`, `parent` | write | Update a store page; only passed fields change. An empty `parent` object clears it. `status` `alpha` or `beta` is the listing stage, not a release channel. Each channel has sell access, allow applications, and join without approval. `alpha_access_only` or `beta_access_only` `true` sells that access without the full game. `alpha_for_buyers` or `beta_for_buyers` lets people who paid for the game in without applying. `alpha_credit_paid` or `beta_credit_paid` subtracts what they paid from the price of the access |
 | `list_preview_applications` | `uid`, optional `before` | | Applicants for an alpha or beta, newest first. Username and seat, never an email. `pending` counts everyone waiting. `next_before` is the next page |
 | `decide_preview_application` | `uid`, `user_uid`, `username` (invite), `action` (`accept`, `decline`, `remove`, `grant`, or `invite`), optional `idempotency_key` | write | Accept grants a preview seat. Decline and remove revoke it. `invite` grants a seat by username. `grant` gives that person ownership and waits for the account owner. A seat does not unlock the other sold channel |
 | `grant_preview_ownership` | `uid`, `confirm` (must be true), optional `idempotency_key` | write | Give ownership to every current preview holder. Skips people who already own it. Waits for the account owner |
@@ -36,16 +38,16 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `list_funnels` | `uid` | mcp:analytics.read | Lists built-in (`builtin:first_session`, `builtin:store_to_play`) and saved multi-step ordered conversion funnels |
 | `query_funnel` | `uid`, `funnel_uid` or `steps`, optional `order_mode`, `window_seconds`, `count_unit`, `from`, `to`, `origin`, `build`, `country`, `platform`, `first_build`, `segment`, `breakdown`, `compare_builds` | mcp:analytics.read | Runs an ordered funnel query with exact numerator/denominator rates, drop-off, time between steps, breakdowns, and build comparison |
 | `create_funnel` | `uid`, `name`, `steps`, optional `description`, `order_mode`, `window_seconds`, `count_unit` | mcp:analytics.write | Saves a custom ordered conversion funnel (2 to 10 steps) |
-| `delete_funnel` | `uid`, `funnel_uid`, `confirm` | mcp:analytics.write | Deletes a saved custom funnel definition |
+| `delete_funnel` | `uid`, `funnel_uid`, `confirm` | `mcp:analytics.write` or `mcp:write` | Delete a saved custom conversion funnel by funnel_uid. Ask the caller first, then set `confirm` to true. Deletion also requires the game owner's approval. Raw analytics events stay. Built-in funnels cannot be deleted. Requires `mcp:analytics.write` or `mcp:write`. |
 | `get_event_definitions` | `uid` | mcp:analytics.read | Custom analytics events, their fields and the last ten versions |
 | `set_event_definition` | `uid`, `event_name`, `fields`, `warn_only`, `aggregations` | mcp:analytics.write | Adds or changes one event |
-| `set_event_definitions` | `uid`, `definitions`, `confirm_remove` | mcp:analytics.write | Replaces the list. Refuses to remove an event that `confirm_remove` does not name |
-| `restore_event_definitions` | `uid`, `version_uid`, `confirm` | mcp:analytics.write | Shows what an earlier version changes. `confirm` restores it |
+| `set_event_definitions` | `uid`, `definitions`, `confirm_remove` | `mcp:analytics.write` or `mcp:write` | Replace the whole list of custom analytics events. Covered by `mcp:analytics.write`. When that would remove a definition that is not named in `confirm_remove`, nothing is changed and the names are returned: ask the person, then call again with those names. To change one event use set_event_definition. Removing definitions also requires the game owner's approval. |
+| `restore_event_definitions` | `uid`, `version_uid`, `confirm` | `mcp:analytics.write` or `mcp:write` | Go back to an earlier version of a game's custom analytics events. Covered by `mcp:analytics.write`. Call it without `confirm` first to see what would be added, changed and removed. Removing definitions also requires the game owner's approval. |
 | `get_event_results` | `uid`, `event_name`, `days`, `build`, `origin` | mcp:analytics.read | Counts by day and build, numbers of each field, and events that did not fit |
 | `list_event_schemas` | `uid` | mcp:analytics.read | Custom event schemas, built-in event catalog (`builtin_events`), field types, aggregations, and storage usage |
 | `list_event_references` | `uid`, optional `entity_type` | mcp:analytics.read | Registered reference entities (items, levels, enemies) and storage usage |
 | `upsert_event_schema` | `uid`, `event_name`, `fields`, optional `description`, `enabled`, `warn_only`, `aggregations`, `confirm` | mcp:analytics.write | Safely adds or updates one schema; `confirm: false` runs a dry-run preview first, `confirm: true` saves |
-| `delete_event_schema` | `uid`, `event_name`, optional `confirm` | mcp:analytics.write | Safely removes one schema; `confirm: false` runs a dry-run preview first, `confirm: true` deletes |
+| `delete_event_schema` | `uid`, `event_name`, optional `confirm` | `mcp:analytics.write` or `mcp:write` | Remove one custom event schema. Leave `confirm` false for a preview that saves nothing. After the caller confirms, send `confirm` true to delete the schema. Deletion also requires the game owner's approval. Other definitions stay unchanged. Requires `mcp:analytics.write` or `mcp:write`. |
 | `set_event_references` | `uid`, `references`, optional `dry_run` | mcp:analytics.write | Upserts up to 500 reference entities with names, categories, optional https `image_url`, and attributes |
 | `list_recent_events` | `uid`, optional `event`, `build`, `platform`, `session`, `origin`, `test_only`, `own_first`, `sent_via`, `from`, `to`, `limit`, `before` | mcp:analytics.read | Newest stored analytics events, filtered by event, build, session, or test runs |
 | `get_event_refusals` | `uid`, optional `days`, `build`, `origin`, `kind` | mcp:analytics.read | Refused events and telemetry batches with reasons, typo suggestions, and fixes |
@@ -56,7 +58,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `query_analytics_histogram` | `uid`, `of` (`playtime`, `sessions`, `earnings` or `event_field`), optional `event`, `field`, `from`, `to`, `filters`, `segment` (for `playtime` and `sessions`) | mcp:analytics.read | How a number is spread over players, buyers or events, with the average, the middle value and the share of the top tenth. Earnings need the owner or a manager |
 | `list_player_groups` | `uid` | mcp:analytics.read | The ready-made and saved groups of players, with rules, size and time. Send the uid of one as `segment` to `query_analytics`, `query_analytics_histogram`, `query_funnel`, `query_retention` or `query_cohorts` |
 | `set_player_group` | `uid`, optional `group_uid`, `name`, `rules` | mcp:analytics.write | Saves a group of players by rules, or changes one |
-| `delete_player_group` | `uid`, `group_uid`, `confirm` | mcp:analytics.write | Deletes a saved group for everybody. Ask first |
+| `delete_player_group` | `uid`, `group_uid`, `confirm` | `mcp:analytics.write` or `mcp:write` | Delete a saved group of players. Saved views that use it stop working. The deletion cannot be undone. Ask the caller first, then set `confirm` to true. Deletion also requires the game owner's approval. Requires `mcp:analytics.write` or `mcp:write`. |
 | `start_analytics_export` | `uid`, optional `from`, `to`, `format`, `event`, `build_id`, `origin` | mcp:analytics.write | Makes a file with every event of the days you choose. The events never appear in the answer |
 | `get_analytics_export_status` | `uid`, `export_uid` | mcp:analytics.read | State and size of an export, and once it is done a private download link that works for 15 minutes |
 | `list_analytics_exports` | `uid` | mcp:analytics.read | The latest exports, and a warning when old events will soon be deleted |
@@ -69,16 +71,16 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_analytics_dashboard` | `uid`, `dashboard_uid` | mcp:analytics.read | The charts of a dashboard in their order, with size and question, and its `revision` |
 | `set_analytics_view` | `uid`, optional `view_uid`, `name`, `chart`, `shared`, `metrics` or `histogram`, `days` or `from` and `to`, `step`, `group_by`, `filters`, `segment`, `compare_to`, `limit` | mcp:analytics.write | Saves a chart, or changes one with `view_uid`. What is left out stays, but `metrics` or `histogram` replaces the whole question |
 | `set_analytics_dashboard` | `uid`, `name`, `shared`, `items`, optional `dashboard_uid` with `revision` | mcp:analytics.write | Makes a dashboard, or replaces the name, charts and order of one. An old `revision` is refused |
-| `delete_analytics_view` | `uid`, `view_uid`, `confirm` | mcp:analytics.write | Deletes a saved chart, also from every dashboard, and ends its public link |
-| `delete_analytics_dashboard` | `uid`, `dashboard_uid`, `confirm` | mcp:analytics.write | Deletes a dashboard. Its charts stay saved |
+| `delete_analytics_view` | `uid`, `view_uid`, `confirm` | `mcp:analytics.write` or `mcp:write` | Delete a saved view. This removes it from every dashboard and disables its public link. The deletion cannot be undone. Ask the caller first, then set `confirm` to true. Deleting a shared view also requires the game owner's approval. Requires `mcp:analytics.write` or `mcp:write`. |
+| `delete_analytics_dashboard` | `uid`, `dashboard_uid`, `confirm` | `mcp:analytics.write` or `mcp:write` | Delete a saved dashboard. Its views stay saved. The deletion cannot be undone. Ask the caller first, then set `confirm` to true. Deleting a shared dashboard also requires the game owner's approval. Requires `mcp:analytics.write` or `mcp:write`. |
 | `revoke_analytics_public_link` | `uid`, `view_uid` | mcp:analytics.write | Takes back the public link of a chart. A person makes one on the website |
 | `get_economy_report` | `uid`, `from`, `to`, `days`, `build`, `country`, `platform`, `currency`, `source`, `origin` | mcp:analytics.read | Per-currency and item earned/spent/held totals, reference names/images, lifecycle & level splits, exploit warnings, and typo hints (informational only) |
 | `get_presence_writers` | `uid` | | Who may set the short presence status |
 | `set_presence_writers` | `uid`, `writers` | mcp:catalog.write | Replaces that list |
 | `list_server_keys` | `uid` | | Game server key names, prefixes, roles, scopes and last use. No secrets |
 | `list_items` | `uid`, optional `cursor` | mcp:read | One page of item definitions. `next` is the following page |
-| `create_item` | `uid`, `itemdef_id`, `name` | mcp:catalog.write | Creates a definition. `unique` is only set here |
-| `update_item` | `uid`, `itemdef_id`, `name` | mcp:catalog.write | Edits a definition. `unique` cannot change |
+| `create_item` | `uid`, `itemdef_id`, `name`, `platform_type` | mcp:catalog.write | Creates a definition. `unique` is only set here |
+| `update_item` | `uid`, `itemdef_id` and the fields to change | mcp:catalog.write | Edits a definition. `unique` cannot change |
 | `give_items` | `uid`, `itemdef_id`, `quantity`, `request_id`, `recipients` | mcp:catalog.write | Gives copies by handle or email. At most 100 items |
 | `list_item_sets` | `uid`, optional `cursor` | | One page of named sets. Bonuses are stored, not applied |
 | `upsert_item_set` | `uid`, `name` | mcp:catalog.write | Creates or replaces a named set |
@@ -91,10 +93,10 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `request_server_key` | `uid`, `role`, optional `name`, `scopes` (`game`, `reports`) | | Returns a game_server or private_server secret once. `reports` lets a server send crashes, events and bug reports |
 | `revoke_server_key` | `uid`, `key_id` | | Revokes one game server key |
 | `get_web_player` | `uid` | | Browser player settings, including the Discord application id, public key, and share links |
-| `set_web_player` | `uid` | `enabled`, `full_build_id`, `demo_build_id`, `width`, `height`, `fullscreen`, `mobile`, `click_to_play`, `hide_branding`, `start_fullscreen`, `embed_enabled`, `embed_domains`, `discord_enabled`, `application_id`, `public_key`, `share_build_id`, `share_enabled` | Choose the full build, an optional demo, the player size, branding, fullscreen launch, embed settings, and Discord activity hosting. `share_build_id` and `share_enabled` together turn one web build's unlisted link on or off. Hosting stays off unless `discord_enabled` is set, and it still requires the player to be on plus both values. Needs mcp:build.write |
+| `set_web_player` | `uid` | `enabled`, `full_build_id`, `demo_build_id`, `width`, `height`, `fullscreen`, `mobile`, `click_to_play`, `hide_branding`, `start_fullscreen`, `embed_enabled`, `embed_domains`, `discord_enabled`, `application_id`, `public_key`, `share_build_id`, `share_enabled` | Choose the full build, an optional demo, the player size, branding, fullscreen launch, embed settings, and Discord activity hosting. Pair `share_build_id` with `share_enabled`. An empty string clears `full_build_id`, `demo_build_id` or `embed_domains`. To replace a build offer, send `offer_build_id`, `for_sale`, `price_cents`, `is_demo`, `embed_supported` and `platforms` together. Include false, zero and empty values explicitly. Hosting stays off unless `discord_enabled` is set, and it still requires the player to be on plus both values. Needs mcp:build.write |
 | `add_connect_host` | `uid`, `host` | `wildcard`, `port`, `scheme` | Save an outbound connect host for the browser player and return its DNS TXT verification token. Needs mcp:build.write |
 | `verify_connect_host` | `uid`, `host_id` | — | Check the DNS TXT record for a saved outbound connect host and mark it verified. Needs mcp:build.write |
-| `remove_connect_host` | `uid`, `host_id` | — | Remove a saved outbound connect host from the browser player. Needs mcp:build.write |
+| `remove_connect_host` | `uid`, `host_id`, `confirm` | `mcp:build.write` or `mcp:write` | Remove one outbound hostname. Ask the caller first, then set `confirm` to true. Removal also requires the game owner's approval. The developer can add the host again. Requires `mcp:build.write` or `mcp:write`. |
 | `set_host_fetch` | `uid`, `build_id`, `enabled` | `rotate` | Turns on, turns off, or rotates the file URL a host uses to download one web build. TikTok, Douyin, WeChat, YouTube, Reddit, Newgrounds, CrazyGames, Poki, Meta, and GameDistribution can have one. Discord, Telegram, Steam, GOG, Epic, and itch do not. The player server does not return this URL |
 | `list_game_crashes` | `uid`, optional `group`, `build_id`, `origin`, `since`, `code`, `same_install_as`, `scene`, `country`, `limit`, `next` | | Crash reports, newest first, up to 100 a page; follow `next`. `chauffeur crashes pull` saves them for automation |
 | `get_crash` | `uid`, `crash_id` | | One crash with metadata, analysis, and stack availability |
@@ -121,8 +123,8 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `get_crash_overview` | `uid`, `days`, `build_id`, `os`, `scene`, `origin` | `mcp:crash.read` | Crashes of the last 7, 14 or 30 days against the days before, with the largest, new and returned groups |
 | `get_crash_setup` | `uid` | `mcp:crash.read` | Which parts of crash reporting have worked, and what was refused in the last week |
 | `get_crash_usage` | `uid` | `mcp:crash.read` | Crash reports of the last 24 hours against the daily limits, and refused reports with the reason |
-| `list_play_sessions` | `uid`, optional `ending`, `build_id`, `version`, `platform`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Runs of the game, how each ended, and the share without a crash. Empty while Blazium records no sessions |
-| `get_play_session` | `uid`, `session` | `mcp:crash.read` | One run with its crashes, and with its events (`mcp:analytics.read`) and bug reports (`mcp:bugs.read`), in order. Empty while Blazium records no sessions |
+| `list_play_sessions` | `uid`, optional `ending`, `build_id`, `version`, `platform`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Runs of the game, how each ended, and the share without a crash. Empty until the game sends sessions |
+| `get_play_session` | `uid`, `session` | `mcp:crash.read` | One run with its crashes, and with its events (`mcp:analytics.read`) and bug reports (`mcp:bugs.read`), in order |
 | `list_script_errors` | `uid`, `status`, `build_id`, `os`, `origin`, `since`, `until`, `sort`, `page`, `limit` | `mcp:crash.read` | Script errors that did not end the game, by place, with the stack, counts per build and runs. Not part of any crash number |
 | `get_script_error` | `uid`, `error` | `mcp:crash.read` | One script error: stack, builds, systems, status, assignee, note, history and `revision` |
 | `update_script_error` | `uid`, `error`, `revision`, `status`, `fixed_build_id`, `ignored_until`, `ignore_events`, `assignee`, `note` | `mcp:crash.write` | Changes status (`open`, `fixed`, `ignored`), assignee or note. Only when the person asks |
@@ -134,7 +136,7 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `query_metrics` | `uid`, `metric`, `statistic`, `step`, `group_by`, `build`, filters, `next` | `mcp:analytics.read` | One metric over time, at most 100 points a page |
 | `compare_builds` | `uid`, `build_a`, `build_b`, `metrics`, filters | `mcp:analytics.read` | Launch health, metrics and new crash groups of two builds |
 | `find_performance_issues` | `uid`, `metric`, `worst`, `build`, filters | `mcp:analytics.read` | Worst scenes, GPU families and single windows |
-| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `web_errors`, `webhooks`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. `web_errors` is a separate switch: the browser player asks players for error reports. The signing key is never returned by `get_crash_reporter` and is not the bug reporter key |
+| `get_crash_reporter` / `set_crash_reporter` | `uid`, and for set: `enabled`, `web_errors`, `webhooks`, `redact_fields`, `refresh_signing_key` | `mcp:crash.read` / `mcp:crash.write` | Per-game crash webhooks. `web_errors` is a separate switch: the browser player asks players for error reports. `redact_fields` replaces the list of up to 50 field names that are removed from every new crash report. The signing key is never returned by `get_crash_reporter` and is not the bug reporter key |
 | `get_build_provenance` | `uid`, `file_uid` | | Uploader, deploy key reference, upload time, checksum, and scan history of a file |
 | `list_reviews` | `uid`, `unreplied`, `page` | | Player reviews with the summary (enjoyed, quality average and counts, would play with friends) |
 | `reply_to_review` | `uid`, `review_uid`, `text` | write | Public reply to a review; empty text removes it |
@@ -148,7 +150,8 @@ All tools call the Blazium Games API on behalf of the connected user. `uid` acce
 | `set_review_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:catalog.write` | Turns new-review webhooks on, replaces up to five https URLs, or refreshes the signing key. An edit or a delete does not send |
 | `get_sale_reporter` | `uid` | `mcp:money` | Sale and refund webhooks: enabled, webhook URLs, and last delivery status. The signing key is never returned. The key is not the review, crash, or bug reporter key |
 | `set_sale_reporter` | `uid`, optional `enabled`, `webhooks`, `refresh_signing_key` | `mcp:money` | Turns sale and refund webhooks on, replaces up to five https URLs, or refreshes the signing key |
-| `get_steam_auth` / `set_steam_auth` | `uid`, and for set: `app_id`, `web_api_key`, `ticket_secret`, `enabled`, `confirm` | `mcp:steam.manage` | Write-only Web API key and ticket secret. Disable deletes both only when `confirm` is true |
+| `get_steam_auth` | `uid` | `mcp:read`, `mcp:steam.manage` or `mcp:write` | Read the Steam app ID and sign-in status. The response indicates whether secrets are present without returning their values. |
+| `set_steam_auth` | `uid`, optional `app_id`, `web_api_key`, `ticket_secret`, `enabled`, `confirm`, `auto_license` | `mcp:steam.manage` or `mcp:write` | Set the game's Steam app id, Web API key and ticket secret, or change Steam sign-in settings. Changes require the game owner's approval. The secrets are write-only. To disable Steam sign-in, set enabled to false and `confirm` to true. This deletes both secrets, clears `auto_license` and revokes Steam sessions. The app id stays. Turning on `auto_license` requires Steam sign-in to be enabled. |
 | `unlink_steam` | `uid`, `confirm` | `mcp:steam.manage` | Unlinks Steam. `confirm` only after the human agrees |
 | `rotate_steam_key` | `uid`, `confirm` | `mcp:steam.manage` | Replaces the Web API key. The new key is returned once |
 | `resync_steam` | `uid`, `confirm`, optional `groups`, `web_api_key` | `mcp:steam.manage` | Imports the chosen groups again |
@@ -199,7 +202,7 @@ A tool, mod or plugin names the game it is for with `parent` on `create_game` or
 
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
-| `set_mod_settings` | `uid`, `install_path`, `loader`, `instructions` | write | Mods and plugins only (`4234` otherwise). Relative install path, lowercase loader slug (for example `bepinex`), markdown instructions up to 8000 characters. Replaces all three |
+| `set_mod_settings` | `uid`, `install_path`, `loader`, `instructions`, `game_min_version`, `game_max_version` | write | Mods and plugins only (`4234` otherwise). Relative install path, lowercase loader slug (for example `bepinex`), markdown instructions up to 8000 characters, and the versions of the parent game it was made for. A field you leave out stays, and an empty text clears it |
 | `get_press_kit` | `uid` | | The press kit behind the listing's `/press` page and `press.zip` |
 | `set_press_kit` | `uid`, `release_date`, `website_url`, `wiki_url`, `press_email`, `trailer_url`, `history`, `features`, `awards`, `links`, `quotes`, `credits` | write | Save the press kit; omitted fields stay, a list you send replaces that whole list, so read it with `get_press_kit` first. https links only; up to 20 features, awards, links and quotes, and 50 credits |
 | `hide_community_tag` | `uid`, `tag`, `show` | write | Hide a player-suggested tag from the store page, or show it again with `show`. Without `tag`, lists every suggestion with its vote count |
@@ -212,14 +215,14 @@ MCP never uploads files: builds, symbols and store images go through the chauffe
 
 | Tool | Inputs | Access | What it does |
 |------|--------|--------|--------------|
-| `get_build_health` | `uid` | | Per-build devices, share of devices without a crash (`crash_free_rate`), boot-ok and crash-on-boot counts, median session and band over 30 days, counted in devices (`excellent`, `healthy`, `mixed`, `problematic`, or `unrated` until enough devices report). `public_band` counts signed-in holders only, and is the band the store uses |
+| `get_build_health` | `uid` | | Per-build devices, share of devices without a crash (`crash_free_rate`), share of ended sessions without a crash (`crash_free_session_rate`, from 20 `sessions`), boot-ok and crash-on-boot counts, median session and band over 30 days, counted in devices (`excellent`, `healthy`, `mixed`, `problematic`, or `unrated` until enough devices report). `public_band` counts signed-in holders only, and is the band the store uses |
 | `list_build_symbols` | `uid`, `build_id` | | Breakpad symbol files for a build, plus the `chauffeur symbols` command |
 | `delete_build_symbols` | `uid`, `build_id`, `symbol_uid` | write | Delete one symbol file, or all of them when `symbol_uid` is empty |
 | `upload_symbols_info` | `uid`, `build_id` | | The exact `chauffeur symbols` command and limits for a build. Uploads nothing |
 | `bundle_check` | `uid`, `build_id` | | Informational: store asset packs found inside the build and whether each is `owned`, `licensed`, `attribution`, or `unlicensed` |
-| `mod_compat` | `uid` (a mod), `game` | | The mod's engine compatibility against each supported game's current builds: `compatible`, `incompatible`, or `unknown` |
+| `mod_compat` | `uid` (a mod), `game` | | The mod's engine compatibility against each supported game's current builds, and the parent game's version when the mod names versions: `compatible`, `incompatible`, or `unknown`, with `reason` `engine` or `game_version` |
 | `list_skus` | `uid` | | Editions with slug, kind, price, active flag, order, and bundle listings |
-| `upsert_sku` | `uid`, `sku_uid`, `slug`, `name`, `description`, `kind`, `price_cents`, `bundle_asset_uids`, `active`, `sort_order` | write | Create an edition, or replace one when `sku_uid` is set. Kinds: `standard`, `deluxe`, `alpha_access`, `beta_access`, `bundle`. `alpha_access` and `beta_access` each include only that channel. Up to 8; the listed price follows the cheapest active one |
+| `upsert_sku` | `uid`, `sku_uid`, `slug`, `name`, `description`, `kind`, `price_cents`, `bundle_asset_uids`, `active`, `access_only`, `sort_order` | write | Create an edition, or replace one when `sku_uid` is set. Kinds: `standard`, `deluxe`, `alpha_access`, `beta_access`, `bundle`. `alpha_access` and `beta_access` each include only that channel, and the full game unless `access_only` is `true`. Up to 8; the listed price follows the cheapest active one with the full game |
 | `delete_sku` | `uid`, `sku_uid` | write | Retire an edition; owners keep it |
 
 ## Account and payments
@@ -263,11 +266,11 @@ Amounts are integer US cents. Agents pay only from the stored balance, and only 
 | `list_tiers` | none | read | Tiers and proposed game links |
 | `create_tier` | `name`, `rank`, `price_cents`, `billing` | write | Rank, billing, and unlock stay fixed after create |
 | `update_tier` | `uid`, optional `name`, `price_cents`, `active` | write | Hide a tier with `active` false |
-| `delete_tier` | `uid` | write | Refused while a membership is pending or active |
+| `delete_tier` | `uid`, `confirm` | write | Delete a creator's membership tier. A tier with any pending or active memberships cannot be deleted. Ask the caller first, then set `confirm` to true. Deletion also requires the creator's approval. |
 | `list_posts` | `page` (optional) | read | Drafts and published posts |
 | `create_post` | `title`, `status`, `visibility`, `tier_uids` | write | `visibility` is `public` or `tiers` |
 | `update_post` | `uid` plus the create fields | write | Edit a post |
-| `delete_post` | `uid` | write | Remove a post |
+| `delete_post` | `uid`, `confirm` | write | Remove a creator's post. The public page will no longer display it. Ask the caller first, then set `confirm` to true. Deletion also requires the creator's approval. |
 | `create_account` | `email`, optional `password`, `timezone` | none | Continue or Generate only when password is omitted. Enter a timezone or Use this machine when timezone is omitted |
 | `login` | `email`, optional `password` | none | The person types the password. Generate is not offered. Elevated only after sign-in succeeds |
 | `confirm_account` | `email`, `code` | none | Returns the first `bgames_mcp_` key once and elevates this connection |
@@ -289,12 +292,12 @@ Full reference: [Scripted API](https://docs.blazium.games/docs/scripted-api). MC
 | `get_sapi_usage` | `uid` | | Stored data, keys, players and leaderboard entries against the plan |
 | `get_sapi_data` | `uid`, optional `scope`, `channel`, `user`, `prefix`, `after`, `limit` | | One page of keys and values in a scope, at most 200. Follow `next` |
 | `set_sapi_data` | `uid`, `key`, `value`, optional `scope`, `channel`, `user`, `ttl` | write | Writes one value. Obeys the plan's write limits |
-| `delete_sapi_data` | `uid`, `key`, optional `scope`, `channel`, `user` | write | Deletes one key |
+| `delete_sapi_data` | `uid`, `key`, `confirm`, optional `scope`, `channel`, `user` | `mcp:catalog.write` or `mcp:write` | Delete one Scripted API data key in the selected scope. Ask the caller first, then set `confirm` to true. Deletion also requires the game owner's approval. Requires `mcp:catalog.write` or `mcp:write`. |
 | `reset_sapi_data` | `uid`, `scope`, optional `channel`, `user`, `prefix`, `dry_run`, `confirm` | write | Deletes many keys at once. A dry run counts and changes nothing; a real reset needs `confirm` |
 | `get_sapi_config` | `uid` | | Remote config values per channel, and whether each is public |
-| `set_sapi_config` | `uid`, `name`, optional `channel`, `value`, `public`, `delete` | write | Sets or deletes one config value |
+| `set_sapi_config` | `uid`, `name`, optional `channel`, `value`, `public`, `delete`, `confirm` | `mcp:catalog.write` or `mcp:write` | Set or delete one Scripted API remote config value for a channel or every channel. Covered by `mcp:catalog.write`. To delete a value, ask the caller first and then set `delete` and `confirm` to true. Deletion also requires the game owner's approval. |
 | `list_sapi_secrets` | `uid` | | Secret names per channel. Values are never returned |
-| `set_sapi_secret` | `uid`, `name`, optional `channel`, `value`, `delete` | keys | Stores or deletes one write-only secret |
+| `set_sapi_secret` | `uid`, `name`, optional `channel`, `value`, `delete` | `mcp:keys.manage` or `mcp:write` | Store, replace or delete one write-only Scripted API secret. Every change requires the game owner's approval. Scripts read the secret with secrets.get. No tool returns its value. Requires `mcp:keys.manage` or `mcp:write`. |
 | `list_sapi_schedules` | `uid` | | Scheduled logic, its cron and channel, and recent runs |
 | `get_sapi_pack_files` | `uid`, optional `checksum` (64 characters, `active` or `latest`), `channel` | | The files of a stored pack with sizes and which are tests. Read-only |
 | `get_sapi_file` | `uid`, `path`, optional `checksum`, `channel` | | The source of one file in a stored pack, so you can inspect the live scripts. Edit locally with `chauffeur sapi pull`, then `chauffeur sapi publish` |
@@ -325,10 +328,12 @@ The store of games_slobby, separate from the Scripted API's data and with the sa
 |------|--------|--------|--------------|
 | `get_lobby_data` | `uid`, optional `scope` (`global`, `channel`, `user`, `lobby`), `channel`, `user`, `lobby`, `prefix`, `after`, `limit` | | One page of keys and values, at most 200. Follow `next` |
 | `set_lobby_data` | `uid`, `key`, `value`, optional `scope`, `channel`, `user`, `lobby`, `ttl` | | Writes one value within the plan's limits. Covered by `mcp:catalog.write` |
-| `delete_lobby_data` | `uid`, `key`, optional `scope`, `channel`, `user`, `lobby` | | Deletes one key. Covered by `mcp:catalog.write` |
+| `delete_lobby_data` | `uid`, `key`, `confirm`, optional `scope`, `channel`, `user`, `lobby` | `mcp:catalog.write` or `mcp:write` | Delete one lobby data key in the selected scope. Ask the caller first, then set `confirm` to true. Deletion also requires the game owner's approval. Requires `mcp:catalog.write` or `mcp:write`. |
 | `reset_lobby_data` | `uid`, `scope`, optional `channel`, `user`, `lobby`, `prefix`, `dry_run`, `confirm` | | Deletes many keys. A dry run counts and changes nothing. A real reset needs `confirm` and waits for the owner's approval. Covered by `mcp:catalog.write` |
-| `get_lobby_config`, `set_lobby_config` | `uid`, and for set `name`, `channel`, `value`, `public`, `delete` | | Lobby remote config. Covered by `mcp:catalog.write` |
-| `list_lobby_secrets`, `set_lobby_secret` | `uid`, and for set `name`, `channel`, `value`, `delete` | | Write-only secrets for lobby scripts. Deleting waits for the owner's approval. Covered by `mcp:keys.manage` |
+| `get_lobby_config` | `uid` | | List the lobby settings for each channel and whether each is public. |
+| `set_lobby_config` | `uid`, `name`, optional `channel`, `value`, `public`, `delete`, `confirm` | `mcp:catalog.write` or `mcp:write` | Set or delete one lobby remote config value for a channel or every channel. Covered by `mcp:catalog.write`. To delete a value, ask the caller first and then set `delete` and `confirm` to true. Deletion also requires the game owner's approval. |
+| `list_lobby_secrets` | `uid` | `mcp:read`, `mcp:keys.manage` or `mcp:write` | List secret names for each channel. Values stay private. |
+| `set_lobby_secret` | `uid`, `name`, optional `channel`, `value`, `delete` | `mcp:keys.manage` or `mcp:write` | Store, replace or delete one write-only lobby secret. Every change requires the game owner's approval. Lobby scripts read the secret with secrets.get. No tool returns its value. Requires `mcp:keys.manage` or `mcp:write`. |
 | `get_lobby_usage` | `uid` | | Lobby data against the plan, with the plan's lobby limits |
 | `get_lobby_analytics` | `uid` | | Lobbies opened and closed, peaks, joins, requests turned away at a plan cap, lobby data use and TURN use over the plan's history window |
 | `get_lobby_audit` | `uid`, optional `limit`, `before` | | Every change to lobby data with who made it, newest first. Follow `next_before` for older entries. Secret values are never recorded |
@@ -397,20 +402,20 @@ These tools need `mcp:anticheat`. `mcp:read`, `mcp:write`, and **Full access** d
 | `request_anticheat` | `uid`, contact email, `confirm` | `mcp:anticheat` | Owner only. `confirm` must be true. Staff write to that email |
 | `get_anticheat` | `uid` | `mcp:anticheat` | Request status, then the profile and its settings after access is granted |
 | `update_anticheat` | `uid`, `profile`, settings for that profile | `mcp:anticheat` | Rejects a setting from the other profile. Shutting admins out is owner-only |
-| `list_anticheat_keys` | `uid` | `mcp:anticheat` | Names and prefixes. Never the secret |
+| `list_anticheat_keys` | `uid` | `mcp:anticheat` | The server key ID, name, prefix and revocation time. The secret stays hidden |
 | `create_anticheat_key` | `uid`, name, `confirm` | `mcp:anticheat` | `confirm` must be true. Secret once, for the dedicated server only |
 | `rotate_anticheat_key` | `uid`, key id, `confirm` | `mcp:anticheat` | `confirm` must be true. New secret once |
 | `revoke_anticheat_key` | `uid`, key id, `confirm` | `mcp:anticheat` | `confirm` must be true |
 | `list_anticheat_events` | `uid`, optional origin | `mcp:anticheat` | Reports. Origin is the client or a server key's name |
 | `list_anticheat_bans` | `uid` | `mcp:anticheat` | Bans for that game |
-| `ban_anticheat_player` | `uid`, player | `mcp:anticheat` | Ban a player on that game |
-| `unban_anticheat_player` | `uid`, player | `mcp:anticheat` | Lift that ban |
+| `ban_anticheat_player` | `uid`, `player_id`, optional `reason` | `mcp:anticheat` | Ban until explicitly lifted. Timed bans are unsupported |
+| `unban_anticheat_player` | `uid`, `player_id` | `mcp:anticheat` | Lift that ban |
 | `list_anticheat_mutes` | `uid` | `mcp:anticheat` | Mutes for that game |
-| `mute_anticheat_player` | `uid`, player | `mcp:anticheat` | Mute a player on that game |
-| `unmute_anticheat_player` | `uid`, player | `mcp:anticheat` | Lift that mute |
+| `mute_anticheat_player` | `uid`, `player_id`, optional `reason` and `minutes` | `mcp:anticheat` | Mute for 1 to 525600 whole minutes. Omit `minutes` or use zero to mute indefinitely |
+| `unmute_anticheat_player` | `uid`, `player_id` | `mcp:anticheat` | Lift that mute |
 | `list_anticheat_notes` | `uid` | `mcp:anticheat` | Notes the game's developers kept |
-| `add_anticheat_note` | `uid`, note | `mcp:anticheat` | Add a note |
-| `enqueue_anticheat_action` | `uid`, action, player id, `confirm` | `mcp:anticheat` | `confirm` must be true. Warn, mute, kick, ban, or a screenshot |
+| `add_anticheat_note` | `uid`, `body`, optional `player_id` | `mcp:anticheat` | Add a note of up to 4000 bytes |
+| `enqueue_anticheat_action` | `uid`, `key_id`, `action`, `confirm`, optional `player_id` | `mcp:anticheat` | Choose a current numeric `keys[].id` from `list_anticheat_keys` for this game. Use the exact action name, such as `Warn`. Set `confirm` to true only when the user has confirmed. |
 | `list_anticheat_audit` | `uid` | `mcp:anticheat` | Who changed settings, keys, or actions |
 
 ## More tools
@@ -490,7 +495,7 @@ These tools are listed with the descriptions the live server publishes. Inputs a
 | Tool | What it does |
 |------|--------------|
 | `open_web_player_poster` | Poster images are uploaded on the website, not through MCP. Returns the page where the human uploads one. |
-| `delete_web_player_poster` | Remove the browser-player poster from a game. |
+| `delete_web_player_poster` | Pass `uid` and `confirm`. Remove the browser-player poster from a game. Ask the caller first, then set `confirm` to true. Removal also requires the game owner's approval. Requires `mcp:build.write` or `mcp:write`. |
 | `get_sign_in_providers` | Which providers a game accepts for player sign-in. |
 | `set_sign_in_providers` | Replace the providers a game accepts for player sign-in: github, x, discord, steam, email. Also sets the web origins and return URIs that players outside the launcher may use. Send only the lists to change. Waits for the account owner's approval. |
 | `get_sign_in_funnel` | How many player sign-ins were opened, needed a step on the website, and finished for a game, per day and per sign-in method. Counts only, for the last days (1 to 90, default 30). |

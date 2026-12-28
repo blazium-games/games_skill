@@ -112,10 +112,26 @@ Promote by activating the same checksum on `stable`: `activate_sapi_pack` with t
 ## Run it
 
 - `get_sapi_logs` (filter by `logic`, `level`, `since`/`until`, or the `request_id` from a failed call; logs are stored, and a full page returns `next_cursor` to pass as `cursor` for older lines) and `get_sapi_usage` for storage. `read_only: true` means the game is over a data limit after its plan changed: reads and deletes work, writes return `4308` until the plan is back or data is deleted.
-- `get_sapi_data`, `set_sapi_data`, and `delete_sapi_data` change one key at a time. `reset_sapi_data` deletes many: pass `scope` (`global`, `channel` or `user`) and optional `channel`, `user`, `prefix`, with `dry_run` to count first, then `confirm` to delete (the owner approves). `chauffeur sapi data reset` does the same. Deleting all of a game's data is website-only.
-- `set_sapi_config` sets remote config (`public: true` serves it at `/v1/{game_uid}/_config`). `set_sapi_secret` stores write-only secrets; no tool returns a value.
+- `get_sapi_data`, `set_sapi_data`, and `delete_sapi_data` change one key at a time. To delete one key, ask the caller first and then set `confirm` to `true`. Deletion also requires the game owner's approval. `reset_sapi_data` deletes many: pass `scope` (`global`, `channel` or `user`) and optional `channel`, `user`, `prefix`, with `dry_run` to count first, then `confirm` to delete (the owner approves). `chauffeur sapi data reset` does the same. Deleting all of a game's data is website-only.
+- `set_sapi_config` sets remote config (`public: true` serves it at `/v1/{game_uid}/_config`). To delete a configuration value, ask the caller first and then set `delete` and `confirm` to `true`. Deletion also requires the game owner's approval.
+- `set_sapi_secret` stores, replaces or deletes a write-only secret. Every change requires the game owner's approval. No tool returns its value.
 - `list_sapi_schedules` shows cron logic and recent runs.
 - Lobby scripts have their own data store (`get_lobby_data`, `set_lobby_data`, `reset_lobby_data`, `get_lobby_config`, `list_lobby_secrets`, `get_lobby_usage`; every plan, with larger quotas on Grow and Scale). It is separate from the Scripted API's data. Lobby scripts reach the Scripted API with `sapi.read` and `sapi.call`, and Scripted API logic reaches lobby scripts with `lobby.call`, once the owner turns on the `lobby` capability.
+
+
+For example, before removing a single setting called `season_name`, show the caller the game, channel and name. After confirmation, the request could look like this.
+
+```json
+{
+  "uid": "sample-game",
+  "name": "season_name",
+  "channel": "beta",
+  "delete": true,
+  "confirm": true
+}
+```
+
+A preview does not save changes. If a removal needs confirmation, show the caller the exact item and scope first. Only set `confirm` after the caller agrees. A reply with `approval_required` means the change is still pending. Wait for the designated owner and retry the same request. Report success only when the service confirms the change.
 
 ## Calling it
 
