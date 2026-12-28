@@ -21,25 +21,25 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `skip_authenticator` | write | Records that the human chose not to set up an authenticator. Call it only when the human asked. Later sign-in uses `confirm_account` with the email code |
 | `get_wallet` | read | Credit, top-up and spendable balances. A player has no earnings, payouts or cash-outs, so none are returned |
 | `list_wallet_transactions` | read | Ledger entries, newest first |
-| `get_payment_options` | read | Card, MPP (`solana`, `tempo`, `stripe`), x402 V2 (`base`, `solana`), and Payment Channel options with fees |
+| `get_payment_options` | read | Card, MPP (`solana`, `stripe`), x402 V2 (`base`, `solana`), and Payment Channel options with fees |
 | `create_top_up_link` | buy | Card Checkout link for the human |
 | `create_mpp_top_up` | buy | HTTP 402 MPP challenge for a USDC top-up |
 | `pay_with_mpp` | buy | Submit an `Authorization: Payment` credential to settle an MPP top-up |
 | `create_x402_top_up` | buy | x402 V2 payment requirements for a USDC top-up |
 | `pay_with_x402` | buy | Submit the signed x402 payment |
-| `open_payment_channel` | buy | Register a funded Solana Payment Channel (`session` / `upto`) |
+| `open_payment_channel` | buy | Not available at the moment. Register a confirmed deposit with `channel_pda`, `payer_pubkey`, `deposit_atomic`, `open_tx_sig`, `payer_signature`, `salt` and optional `close_after_hours` and `asset_uid` |
 | `list_payment_channels` | read | List your Solana Payment Channels |
 | `get_payment_channel` | read | Inspect one Solana Payment Channel and submitted vouchers |
 | `submit_channel_voucher` | buy | Submit a monotonic Ed25519 voucher on an open Solana Payment Channel |
 | `close_payment_channel` | write | Close and settle a Solana Payment Channel and refund unspent USDC |
-| `quote_purchase` | read | Price, tax, and total |
+| `quote_purchase` | read | Price, tax, and total. `access_only: true` is alpha or beta access without the full game: say so before they pay, and pass the value on to `purchase_game` |
 | `purchase_game` | buy | Buy a license from the balance |
 | `donate_to_game` | buy | Donate to a free game from the balance |
 | `get_approval` | read | State of an approval |
 | `confirm_approval` | write | Approve with the human's emailed code |
 | `approve_request` | write | Approve a waiting action yourself for the person you act for (`on_behalf_of_user` and `agent_assumes_responsibility`, both true), then retry with the same `idempotency_key` |
 | `list_approvals` | read | Your approvals and who decided each |
-| `get_library` | read | Owned games, refund windows, play time |
+| `get_library` | read | Owned games and preview seats, refund windows, play time. `access_only: true` is bought alpha or beta access without the full game, `access_channels` names the bought channels, and `channel_purchases` lists access bought beside a copy, each with its own refund window. 100 per page; pass `next_before` as `before` for the next page |
 | `get_download_link` | read | 5-minute signed URL for a Windows, Linux, or content-pack file. A web build is hosted and is not downloaded. |
 | `get_agent_policy` | read | This agent's spending limit |
 | `get_patron_status` | read | The caller's patron memberships: tier, billing, status, period end, and whether the 12 hour check is open. No card data |
@@ -53,12 +53,12 @@ Server: `https://mcp.blazium.games/player`. Scopes: `player:read`, `player:write
 | `list_game_addons` | read | Mods and plugins, or tools and applications, made for a game (`kind`: `mods`, `tools`, or empty for both); `same_creator` marks the developer's own |
 | `suggest_tag` | write | Suggest a tag for a game the human owns and played for an hour (`4237` before that), or `remove` it; up to 5 per game. Without `tag`, returns their suggestions. Only suggest tags the human chose |
 | `get_shelf` | read | A home page shelf for the human's `os` (`limit` 1-24): `tonight` (short sessions with a healthy build), `unheard_of` (recent listings few people have found), `featured`, `new`, `recently_updated`, `made_with_blazium`, `in_development`, `browser_playable`, `community`, or `tools_and_assets`. `has_browser_build` and `has_downloads` say how each one plays |
-| `get_game_details` | read | One listing: taxonomy, price, files with scan state and checksum, similar titles, links to its pages on other stores (`store_links`), ownership |
-| `install_build` | read | License and scan check, checksum, 5-minute download URL, and a `blazium://install/<uid>` hand-off. Uses the channel the human follows (`stable`, `alpha`, or `beta`) unless `channel` is given. Fails unless the file is clean |
-| `launch_game` | read | `blazium://game/<uid>` hand-off. The launcher remote is port 39220. `blazium://buy/<uid>` does not install. Chat is IRC on `irc.blazium.online:6697` |
+| `get_game_details` | read | One listing: taxonomy, price, files with scan state and checksum, similar titles, links to its pages on other stores (`store_links`), and this account's `access` (`owned`, `can_play`, `preview_seat`, `access_only`) |
+| `install_build` | read | Access and scan check, checksum, 5-minute download URL, and a `blazium://install/<uid>` hand-off that names the channel. A preview seat is enough. Without `channel` it uses the channel the human follows, then stable, then another one they can download from. A given `channel` is strict. Fails unless the file is clean |
+| `launch_game` | read | `blazium://game/<uid>` hand-off, with `owned`, `can_play`, `preview_seat`, `access_only`, and `has_clean_build` for the builds this account can use. The launcher remote is port 39220. `blazium://buy/<uid>` does not install. Chat is IRC on `irc.blazium.online:6697` |
 | `set_channel` | write | Follow exactly one of `stable`, `alpha`, or `beta`. One call replaces the other. This is not an alpha or beta listing |
 | `apply_preview` | write | Join or apply for an alpha or beta listing. A preview seat lets you play. It is not ownership, a review waits until you own the game, and you can still buy |
-| `leave_preview` | write | Leave an alpha or beta listing and drop a preview seat. It does not remove a game you own |
+| `leave_preview` | write | Leave an alpha or beta listing and drop a preview seat. It does not remove a game you own, or access you bought |
 | `why_should_i_trust_this` | read | Developer, upload provenance, scan history, checksums, and cautions for the current files. Never claims a file is safe |
 | `recommend` | read | Listings of one `asset_type` (default `game`) for right now from `minutes`, `party_size`, `intent`, `like_uid`, and platform. Deterministic; every result has `reasons` citing listing fields. Pass the reasons on instead of inventing your own |
 | `why_this` | read | One game against the same inputs: score, reasons, cautions, and the `blockers` that keep it out of `recommend` |
