@@ -225,6 +225,27 @@ MCP never uploads files: builds, symbols and store images go through the chauffe
 | `upsert_sku` | `uid`, `sku_uid`, `slug`, `name`, `description`, `kind`, `price_cents`, `bundle_asset_uids`, `active`, `access_only`, `sort_order` | write | Create an edition, or replace one when `sku_uid` is set. Kinds: `standard`, `deluxe`, `alpha_access`, `beta_access`, `bundle`. `alpha_access` and `beta_access` each include only that channel, and the full game unless `access_only` is `true`. Up to 8; the listed price follows the cheapest active one with the full game |
 | `delete_sku` | `uid`, `sku_uid` | write | Retire an edition; owners keep it |
 
+## Advertising tools
+
+Public ad delivery and card payments are off. Listing a tool does not turn them on.
+
+- `get_game_ads` Read advertising settings, available formats, floors in US cents per thousand views and test mode for one game. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `list_ad_placements` Read the game's advertising placements, formats and minimum prices. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `update_game_ads` Change only the supplied game advertising settings. Only the owner can change them. Marking a game as made for children turns off ads. Only the website can remove this designation. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `upsert_ad_placement` Create or replace one advertising placement. The game owner sets the formats, minimum price and enabled state. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `set_game_ads_kill_switch` The game owner can stop all ads within a minute with `killed=true`. Set false to lift the stop without enabling disabled placements. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `get_game_ad_revenue` Read daily impressions, clicks and earnings in US cents for the last 1 to 365 days. The default is 30. Requires `mcp:write`. Class projects, education and games for children cannot use advertising.
+- `list_ad_accounts` List the caller's advertising accounts, balances, categories, platforms and price limits. Requires a separate account-wide `mcp:ads` grant.
+- `list_ad_campaigns` List campaigns and their status for an advertising account. Requires a separate account-wide `mcp:ads` grant.
+- `get_ad_campaign` Read the settings and status of one advertising campaign. Requires a separate account-wide `mcp:ads` grant.
+- `get_ad_campaign_report` Read impressions, clicks and spending in US cents for one campaign over the last 1 to 365 days. The default is 30. Requires a separate account-wide `mcp:ads` grant.
+- `create_ad_campaign` Create a draft without reserving funds or submitting it. Use the advertiser site for media files. Money is in US cents. Requires a separate account-wide `mcp:ads` grant.
+- `update_ad_campaign` Replace a draft or rejected ad, including its budget. No funds are reserved. The account owner approves each request on Blazium Games. Retry with the same `idempotency_key` only after approval. Requires a separate account-wide `mcp:ads` grant.
+- `submit_ad_campaign` Submit a draft for staff review and reserve its budget. This does not approve the ad. The account owner approves each request on Blazium Games. Retry with the same `idempotency_key` only after approval. Requires a separate account-wide `mcp:ads` grant.
+- `resume_ad_campaign` Resume a paused advertising campaign within its approved budget. The account owner approves each request on Blazium Games. Retry with the same `idempotency_key` only after approval. Requires a separate account-wide `mcp:ads` grant.
+- `pause_ad_campaign` Pause a running advertising campaign. Requires a separate account-wide `mcp:ads` grant.
+- `end_ad_campaign` Permanently end an advertising campaign. Confirm the campaign with the caller first. Requires a separate account-wide `mcp:ads` grant.
+
 ## Account and payments
 
 Amounts are integer US cents. Agents pay only from the stored balance, and only after the human approves the quoted total. Workflow: `blazium-games-purchases`.
