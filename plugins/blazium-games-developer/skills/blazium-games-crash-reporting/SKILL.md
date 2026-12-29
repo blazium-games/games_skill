@@ -50,6 +50,10 @@ For the sidecar UI, place the [crash_reporter](https://github.com/blazium-games/
 
 In CI, write `build_id` into the project before exporting, so each exported binary reports against its own build.
 
+### Stock Godot
+
+Use the native extension [blazium-games/games_godot](https://github.com/blazium-games/games_godot) with Godot 4.1 to 4.8 on Windows, Linux, macOS and Android, and with Godot 4.2 to 4.8 on iOS. Do not write a custom reporter there. Unpack it into the project, set `blazium/game/game_uid`, upload a build so the game has a build ID, and save the player's answer with `BlaziumCrash.set_consent()`. With the addon, use the addon's `set_consent()` instead. Test it in an exported game with `BlaziumCrash.induce_crash()` and a second start. The steps are in https://docs.blazium.games/docs/crash-reporting#stock-godot.
+
 ## 2b. Custom reporter
 
 1. Create the report:
